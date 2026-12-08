@@ -17,6 +17,7 @@ nonisolated enum PortfolioActionId: ActionIdType {
     case reset
     case startLiveActivity
     case stopLiveActivity
+    case trackLiveActivity
 }
 
 @MainActor
@@ -31,7 +32,7 @@ final class PortfolioViewModel: BaseViewModel<PortfolioActionId> {
 
     /// The "Show on Lock Screen" switch. Setting it starts or ends the Live Activity.
     var isLiveActivityOn = false {
-        didSet { if isLiveActivityOn != oldValue { applyLiveActivity() } }
+        didSet { if isLiveActivityOn != oldValue { applyLiveActivity(); trackLiveActivity() } }
     }
     var isLiveActivityAvailable: Bool { liveActivity.isAvailable }
 
@@ -106,6 +107,26 @@ final class PortfolioViewModel: BaseViewModel<PortfolioActionId> {
         } else {
             guard controller.isActive else { return }
             dispatch(.stopLiveActivity, work: { await controller.end() }, onSuccess: { _ in })
+        }
+    }
+
+    /// Keeps the Live Activity current on every tab: the Portfolio screen's own refresh stops when another tab is shown.
+    private func trackLiveActivity() {
+        guard isLiveActivityOn else { cancel(.trackLiveActivity); return }
+        bind(.trackLiveActivity, stream: { Self.everySecond() }, onElement: { [weak self] _ in
+            Task { await self?.refreshPrice() }
+        })
+    }
+
+    nonisolated private static func everySecond() -> AsyncStream<Void> {
+        AsyncStream { continuation in
+            let task = Task {
+                while !Task.isCancelled {
+                    continuation.yield()
+                    try? await Task.sleep(for: .seconds(1))
+                }
+            }
+            continuation.onTermination = { _ in task.cancel() }
         }
     }
 
