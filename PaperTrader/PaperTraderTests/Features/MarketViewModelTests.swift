@@ -40,6 +40,22 @@ struct MarketViewModelTests {
         #expect(vm.displayPrice == 101)
     }
 
+    @Test("backfills history after the socket reconnects")
+    func backfillsAfterReconnect() async {
+        let candles = FakeCandles([Self.candle(1, close: 99)])
+        let (stream, feed) = AsyncStream.makeStream(of: MarketEvent.self)
+        let vm = MarketViewModel(candles: candles, events: { _ in stream })
+
+        vm.start()
+        feed.yield(.connection(.connected))
+        await waitUntil { vm.candles.count == 1 && !vm.isLoading(for: .loadCandles) }
+        #expect(candles.calls.value == 1)
+
+        feed.yield(.connection(.reconnecting(attempt: 1)))
+        feed.yield(.connection(.connected))
+        await waitUntil { candles.calls.value == 2 }
+    }
+
     @Test("merge keeps one candle per open time, oldest first")
     func mergeDedupes() {
         let vm = MarketViewModel(candles: FakeCandles([]), events: { _ in AsyncStream { _ in } })
@@ -69,12 +85,18 @@ struct MarketViewModelTests {
 private struct FakeCandles: CandleProviding {
     var result: [Candle] = []
     var error: MarketError?
+    let calls = Counter()
 
     init(_ result: [Candle]) { self.result = result }
     init(error: MarketError) { self.error = error }
 
     func candles(interval: CandleInterval, limit: Int) async throws(MarketError) -> [Candle] {
+        calls.value += 1
         if let error { throw error }
         return result
     }
+}
+
+private final class Counter: @unchecked Sendable {
+    var value = 0   // only touched from the test's main actor and the awaited fake
 }

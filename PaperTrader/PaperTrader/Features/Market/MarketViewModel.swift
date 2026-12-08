@@ -48,11 +48,9 @@ final class MarketViewModel: BaseViewModel<MarketActionId> {
 
     /// Loads history and opens the live feed for the current interval.
     func start() {
-        let interval = self.interval, provider = candleProvider, events = self.events, limit = maxCandles
+        let interval = self.interval, events = self.events
         candles = []
-        dispatch(.loadCandles,
-                 work: { try await provider.candles(interval: interval, limit: limit) },
-                 onSuccess: { [weak self] loaded in self?.merge(loaded) })
+        loadCandles()
         // shortcut: every tick re-renders; add a ~150 ms throttle if the price label stutters in volatile markets.
         bind(.streamMarket,
              stream: { events(interval) },
@@ -61,6 +59,14 @@ final class MarketViewModel: BaseViewModel<MarketActionId> {
     }
 
     func retry() { start() }
+
+    /// Fetches history and merges it in, so it also fills candles missed while the socket was down.
+    private func loadCandles() {
+        let interval = self.interval, provider = candleProvider, limit = maxCandles
+        dispatch(.loadCandles,
+                 work: { try await provider.candles(interval: interval, limit: limit) },
+                 onSuccess: { [weak self] loaded in self?.merge(loaded) })
+    }
 
     private func handle(_ event: MarketEvent) {
         switch event {
@@ -72,6 +78,10 @@ final class MarketViewModel: BaseViewModel<MarketActionId> {
         case .candle(let candle):
             merge([candle])
         case .connection(let state):
+            // Back after a drop (or after a failed first load): backfill the gap.
+            if state == .connected, connection != .connecting || candles.isEmpty, !isLoading(for: .loadCandles) {
+                loadCandles()
+            }
             connection = state
         }
     }
