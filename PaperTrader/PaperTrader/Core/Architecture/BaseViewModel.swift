@@ -87,6 +87,9 @@ class BaseViewModel<ActionId: ActionIdType> {
                 onSuccess(result)
             } catch is CancellationError {
                 // Cancelled on purpose (screen left / re-dispatched): not an error.
+                // Return WITHOUT touching state: a newer dispatch of the same action
+                // may already own `tasks[actionId]` and its loading flag.
+                return
             } catch {
                 guard !Task.isCancelled else { return }
                 self?.onActionFailed(actionId, error: error)
