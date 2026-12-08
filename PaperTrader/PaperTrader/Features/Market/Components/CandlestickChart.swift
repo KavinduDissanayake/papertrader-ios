@@ -44,9 +44,18 @@ struct CandlestickChart: View {
             }
         }
         .chartXSelection(value: $selectedTime)
-        .chartYScale(domain: .automatic(includesZero: false))
+        .chartYScale(domain: Self.yDomain(for: candles))
         .chartYAxis { AxisMarks(position: .trailing) }
         .accessibilityLabel("market_chart_accessibility \(candles.count)")
+    }
+
+    /// Lowest low to highest high plus 5% headroom, so the candles fill the plot
+    /// instead of Charts' rounded ticks leaving a third of it empty.
+    static func yDomain(for candles: [Candle]) -> ClosedRange<Double> {
+        guard let low = candles.map(\.low).min()?.doubleValue,
+              let high = candles.map(\.high).max()?.doubleValue else { return 0...1 }
+        let headroom = max((high - low) * 0.05, 1)   // at least $1, so a flat chart still has a range
+        return (low - headroom)...(high + headroom)
     }
 
     /// Candle closest to the touch point.

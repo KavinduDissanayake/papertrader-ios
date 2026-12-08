@@ -16,11 +16,21 @@ struct TradeButtonBar: View {
     let onTrade: (OrderSide) -> Void
 
     var body: some View {
-        HStack(spacing: Spacing.md) {
-            button(.buy, title: "trade_buy_button", tint: .priceUp)
-            button(.sell, title: "trade_sell_button", tint: .priceDown)
+        VStack(spacing: Spacing.sm) {
+            if !isEnabled {
+                // Says why the buttons are off, instead of leaving two grey slabs.
+                Label("market_waiting_for_price", systemImage: "clock")
+                    .font(.captionLabel)
+                    .foregroundStyle(.secondary)
+                    .transition(.opacity)
+            }
+            HStack(spacing: Spacing.md) {
+                button(.buy, title: "trade_buy_button", tint: .priceUp)
+                button(.sell, title: "trade_sell_button", tint: .priceDown)
+            }
+            .disabled(!isEnabled)
         }
-        .disabled(!isEnabled)
+        .animation(.default, value: isEnabled)
         .padding(.horizontal, Spacing.md)
         .padding(.top, Spacing.sm)
         .padding(.bottom, Spacing.md)   // breathing room above the floating tab bar

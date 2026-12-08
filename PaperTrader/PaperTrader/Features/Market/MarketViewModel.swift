@@ -35,6 +35,21 @@ final class MarketViewModel: BaseViewModel<MarketActionId> {
     /// Live price, or the last candle close before the first tick arrives.
     var displayPrice: Decimal? { lastTick?.price ?? candles.last?.close }
 
+    /// Highest high, lowest low and summed volume over the candles on the chart; nil while it is empty.
+    var chartRange: ChartRange? {
+        guard let first = candles.first else { return nil }
+        return candles.dropFirst().reduce(ChartRange(high: first.high, low: first.low, volume: first.volume)) { range, candle in
+            ChartRange(high: max(range.high, candle.high), low: min(range.low, candle.low),
+                       volume: range.volume + candle.volume)
+        }
+    }
+
+    struct ChartRange: Equatable {
+        let high: Decimal
+        let low: Decimal
+        let volume: Decimal
+    }
+
     @ObservationIgnored private let candleProvider: any CandleProviding
     @ObservationIgnored private let events: @Sendable (CandleInterval) -> AsyncStream<MarketEvent>
     @ObservationIgnored private let cache: CandleCache

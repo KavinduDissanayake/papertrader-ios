@@ -31,13 +31,22 @@ struct MarketView: View {
 
     var body: some View {
         // No ScrollView: the chart takes all the height left above the trade bar, so there is no dead gap.
-        VStack(alignment: .leading, spacing: Spacing.md) {
-            // Re-evaluated every second so the pill turns "stale" even when no message arrives.
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                MarketHeader(price: viewModel.displayPrice, direction: labelDirection,
-                             connection: viewModel.connection, isStale: isStale(at: context.date),
-                             rangeOpen: viewModel.candles.first?.open)
+        // Cards on the grouped background, like the List screens (Portfolio, History), so margins match.
+        VStack(spacing: Spacing.md) {
+            VStack(alignment: .leading, spacing: Spacing.md) {
+                // Re-evaluated every second so the pill turns "stale" even when no message arrives.
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    MarketHeader(price: viewModel.displayPrice, direction: labelDirection,
+                                 connection: viewModel.connection, isStale: isStale(at: context.date),
+                                 rangeOpen: viewModel.candles.first?.open)
+                }
+                if let range = viewModel.chartRange {
+                    Divider()
+                    MarketStatsRow(high: range.high, low: range.low, volume: range.volume)
+                }
             }
+            .groupedCard()
+
             Picker("market_interval_picker", selection: $viewModel.interval) {
                 ForEach(CandleInterval.allCases) { Text($0.displayName).tag($0) }
             }
@@ -46,10 +55,11 @@ struct MarketView: View {
             if let error = viewModel.error(for: .loadCandles) {
                 ErrorBanner(message: error.localizedDescription, retry: viewModel.retry)
             }
-            chart
+            chart.groupedCard()
         }
         .padding(.horizontal, Spacing.md)
         .padding(.top, Spacing.sm)
+        .background(Color.groupedBackground.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
             // Disabled unless the feed is live and fresh, so the user never opens an order `FreshPriceRule` would refuse.
             TimelineView(.periodic(from: .now, by: 1)) { context in

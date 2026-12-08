@@ -24,6 +24,26 @@ struct MarketViewModelTests {
         .price(PriceTick(price: price, tradeTime: .now, receivedAt: .now))
     }
 
+    @Test("chart range spans the highest high, lowest low and total volume")
+    func chartRange() async {
+        func candle(_ minute: Int, high: Decimal, low: Decimal, volume: Decimal) -> Candle {
+            let open = Date(timeIntervalSince1970: TimeInterval(minute * 60))
+            return Candle(openTime: open, closeTime: open.addingTimeInterval(59), open: low, high: high,
+                          low: low, close: high, volume: volume, isClosed: true)
+        }
+        let vm = MarketViewModel(candles: FakeCandles([candle(1, high: 105, low: 98, volume: 2),
+                                                       candle(2, high: 110, low: 101, volume: 3)]),
+                                 events: { _ in AsyncStream { _ in } }, cache: .noCache)
+        #expect(vm.chartRange == nil)
+
+        vm.start()
+        await waitUntil { vm.candles.count == 2 }
+
+        #expect(vm.chartRange?.high == 110)
+        #expect(vm.chartRange?.low == 98)
+        #expect(vm.chartRange?.volume == 5)
+    }
+
     @Test("loads history, then applies live ticks, candles and connection state")
     func liveFlow() async {
         let events: [MarketEvent] = [
