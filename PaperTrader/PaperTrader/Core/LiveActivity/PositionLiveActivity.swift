@@ -42,3 +42,13 @@ final class PositionLiveActivity: LiveActivityControlling {
         ActivityContent(state: snapshot, staleDate: Date.now.addingTimeInterval(staleAfter))
     }
 }
+
+/// Updates whatever position activity is on the Lock Screen without owning one: the background
+/// refresh runs with no Portfolio screen, so there is no `PositionLiveActivity` instance to ask.
+struct RunningPositionActivity: LiveActivityRefreshing {
+    func update(_ snapshot: PortfolioSnapshot, staleDate: Date) async {
+        for activity in Activity<PositionActivityAttributes>.activities {
+            await activity.update(ActivityContent(state: snapshot, staleDate: staleDate))
+        }
+    }
+}

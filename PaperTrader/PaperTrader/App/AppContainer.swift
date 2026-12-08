@@ -26,10 +26,12 @@ final class AppContainer: Sendable {
     let marketStore: MarketStore
     let ledger: PersistenceActor
     let placeOrder: PlaceOrderUseCase
+    let backgroundRefresh: any BackgroundPriceRefreshing
     private let priceStream: any PriceStreaming
 
     init(inMemory: Bool = false) {
-        candles = BinanceCandleRepository(client: AlamofireHTTPClient())
+        let http = AlamofireHTTPClient()
+        candles = BinanceCandleRepository(client: http)
         priceStream = BinancePriceStream()
         marketStore = MarketStore()
         // The ledger lives in the App Group container so the widget extension can read it.
@@ -40,6 +42,11 @@ final class AppContainer: Sendable {
         // swiftlint:disable:next force_try
         ledger = (try? PersistenceActor.make(inMemory: inMemory, storeURL: storeURL)) ?? (try! PersistenceActor.make(inMemory: true))
         placeOrder = PlaceOrderUseCase(ledger: ledger, market: marketStore)
+        backgroundRefresh = BackgroundPriceService(prices: BinancePriceTicker(client: http),
+                                                   wallets: ledger,
+                                                   liveActivity: RunningPositionActivity(),
+                                                   widgets: WidgetCenterReloader(),
+                                                   scheduler: BGTaskAppRefreshScheduler())
     }
 
     /// Live market feed. Every event also updates `marketStore`, so an order

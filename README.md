@@ -20,6 +20,31 @@ Xcode resolves the Swift packages on first open; no other setup is needed.
 - `PaperTrader/PaperTrader/Features/<Feature>/`: one thin screen view and its view model.
   Small sub-views live in `Components/`, one per file, each with a `#Preview`.
 
+## Background refresh
+
+While the app is in the background, `Core/Background/BackgroundPriceService` fetches one BTC price over
+REST, updates the Lock Screen Live Activity and reloads the widgets, then schedules the next run
+(`BGAppRefreshTask`, id `com.kdmobileapps.PaperTrader.price-refresh`). It is scheduled when the app
+goes to the background.
+
+iOS limits:
+
+- **Opportunistic.** iOS decides when (and whether) it runs, based on battery, network and how often
+  the app is used. 15 minutes is the earliest it may run, not a promise; hours apart is normal.
+- **Off when** the user swipes the app away, turns off Background App Refresh, or uses Low Power Mode.
+- **Real time needs a server.** A Live Activity that updates every few seconds in the background needs
+  ActivityKit push notifications (APNs) from a backend.
+- The Simulator never runs it by itself.
+
+To trigger a run in the debugger: run on a device, send the app to the background, pause in Xcode and
+type in the LLDB console:
+
+```
+e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.kdmobileapps.PaperTrader.price-refresh"]
+```
+
+Then resume. Logs use the `BackgroundRefresh` category in Console.app.
+
 ## Localization
 
 All user-facing text lives in String Catalogs (`Localizable.xcstrings`): one in the app, one in

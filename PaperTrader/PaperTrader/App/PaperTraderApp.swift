@@ -4,8 +4,9 @@
 //
 //  Created by Kavindu Dissanayake on 2026-12-08.
 //
-//  App entry point. `.withAppDependencies()` creates the composition root and
-//  router once and puts them in the SwiftUI environment for the whole tree.
+//  App entry point. Creates the composition root once and puts it (with the
+//  router) in the SwiftUI environment for the whole tree; the background
+//  price refresh uses the same container, so both share one ledger.
 //
 
 import SwiftUI
@@ -16,6 +17,8 @@ struct PaperTraderApp: App {
 
     /// Covers the app with the animated continuation of the launch screen, once per launch.
     @State private var isSplashing = true
+    @Environment(\.scenePhase) private var scenePhase
+    private let container = AppContainer()
 
     init() {
         // Custom fonts live in the DesignSystem package, so they are registered
@@ -27,11 +30,18 @@ struct PaperTraderApp: App {
         WindowGroup {
             ZStack {
                 RootView()
-                    .withAppDependencies()
+                    .withAppDependencies(container: container)
                 if isSplashing {
                     SplashView { isSplashing = false }
                 }
             }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // The foreground WebSocket stops here; ask iOS to keep the price fresh from now on.
+            if phase == .background { container.backgroundRefresh.scheduleNext() }
+        }
+        .backgroundTask(.appRefresh(BackgroundPriceService.taskIdentifier)) { [container] in
+            await container.backgroundRefresh.refresh()
         }
     }
 }
