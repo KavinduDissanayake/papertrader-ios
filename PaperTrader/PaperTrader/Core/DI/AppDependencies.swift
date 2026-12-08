@@ -11,6 +11,7 @@
 //
 
 import SwiftUI
+import DesignSystem
 
 /// Owns the app-wide dependencies for the lifetime of the view tree and puts
 /// them in the environment. `@State` keeps one instance across re-renders.
@@ -39,7 +40,8 @@ extension View {
 #if DEBUG
     /// Preview / test wiring with fakes — use in every `#Preview`.
     func withPreviewDependencies(router: Router = Router()) -> some View {
-        modifier(AppDependenciesModifier(container: .preview, router: router))
+        FontRegistry.registerAll()   // previews don't run the App's init
+        return modifier(AppDependenciesModifier(container: .preview, router: router))
     }
 #endif
 }
