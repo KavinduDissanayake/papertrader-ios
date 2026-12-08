@@ -16,11 +16,15 @@ public struct PortfolioSnapshot: Codable, Hashable, Sendable {
     public let btc: Decimal
     /// `nil` until a live price has arrived.
     public let price: Decimal?
+    /// When these values were read, so a paused Lock Screen can say how old they are.
+    /// Optional: content from a build before this field still decodes.
+    public let updatedAt: Date?
 
-    public init(wallet: Wallet, price: Decimal?) {
+    public init(wallet: Wallet, price: Decimal?, updatedAt: Date = .now) {
         usd = wallet.usd
         btc = wallet.btc
         self.price = price
+        self.updatedAt = updatedAt
     }
 
     /// BTC held × price. No BTC is worth 0 at any price, so a fresh account needs no price.

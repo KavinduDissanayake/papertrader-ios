@@ -20,7 +20,8 @@ protocol PortfolioActions: Sendable {
 
     func loadWallet() async throws -> Wallet
     func resetWallet() async throws
-    func latestPrice() async -> Decimal?
+    /// The latest price with the time it arrived, so the Lock Screen can say how old it is.
+    func latestTick() async -> PriceTick?
     func startLiveActivity(_ snapshot: PortfolioSnapshot) async throws
     func updateLiveActivity(_ snapshot: PortfolioSnapshot) async
     func stopLiveActivity() async
@@ -58,8 +59,8 @@ final class DefaultPortfolioActions: PortfolioActions {
         try await wallet.reset()
     }
 
-    func latestPrice() async -> Decimal? {
-        await market.latestTick()?.price
+    func latestTick() async -> PriceTick? {
+        await market.latestTick()
     }
 
     func startLiveActivity(_ snapshot: PortfolioSnapshot) async throws {

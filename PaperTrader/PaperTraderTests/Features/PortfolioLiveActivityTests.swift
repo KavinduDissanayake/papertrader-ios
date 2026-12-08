@@ -24,6 +24,8 @@ struct PortfolioLiveActivityTests {
     }
 
     private struct StartFailed: Error {}
+    /// When the fake price arrived; the Lock Screen must show this, not the time of the send.
+    private static let tickTime = Date(timeIntervalSince1970: 900)
 
     private let fake = FakeLiveActivity()
     private let clock = Clock()
@@ -39,11 +41,12 @@ struct PortfolioLiveActivityTests {
         }
         let market = MarketStore()
         if let price {
-            await market.apply(.price(PriceTick(price: price, tradeTime: .now, receivedAt: .now)))
+            await market.apply(.price(PriceTick(price: price, tradeTime: Self.tickTime, receivedAt: Self.tickTime)))
         }
         let vm = PortfolioViewModel(actions: DefaultPortfolioActions(wallet: ledger, market: market, liveActivity: fake,
                                                                      preferences: preferences),
-                                    now: { [clock] in clock.now })
+                                    now: { [clock] in clock.now },
+                                    ticks: { AsyncStream { _ in } })   // no real-time refreshes racing the test
         vm.load()
         await waitUntil { vm.wallet != nil }
         await vm.refreshPrice()
@@ -98,6 +101,7 @@ struct PortfolioLiveActivityTests {
         #expect(fake.started.count == 1)
         #expect(fake.started.first?.positionValue == 6_000)   // 0.1 BTC × $60,000
         #expect(fake.started.first?.totalValue == 11_000)
+        #expect(fake.started.first?.updatedAt == Self.tickTime)   // the price's age, not "now"
         #expect(fake.started.first?.profitLoss == 1_000)      // against the starting $10,000
     }
 
@@ -186,7 +190,15 @@ struct PortfolioLiveActivityTests {
     @Test("an activity left from a previous launch shows the switch on without starting another")
     func resumesAfterRelaunch() async throws {
         fake.isActive = true
-        let vm = try await makeViewModel()
+        let market = MarketStore()
+        await market.apply(.price(PriceTick(price: 60_000, tradeTime: Self.tickTime, receivedAt: Self.tickTime)))
+        let vm = PortfolioViewModel(actions: DefaultPortfolioActions(wallet: try PersistenceActor.make(inMemory: true),
+                                                                     market: market, liveActivity: fake,
+                                                                     preferences: preferences),
+                                    now: { [clock] in clock.now },
+                                    ticks: { AsyncStream { _ in } })
+        #expect(!vm.isLiveActivityOn)   // building the model alone does nothing
+        await vm.start()
 
         #expect(vm.isLiveActivityOn)
         #expect(fake.started.isEmpty)

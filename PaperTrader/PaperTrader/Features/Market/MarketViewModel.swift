@@ -73,8 +73,8 @@ final class MarketViewModel: BaseViewModel<MarketActionId> {
     func retry() { start() }
 
     /// App went to background: close the socket and keep the chart for next launch.
-    func pause() {
-        cancel(.streamMarket)
+    func pause(keepsStreaming: Bool = false) {
+        if !keepsStreaming { cancel(.streamMarket) }
         actions.saveCandles(candles, for: interval)
     }
 

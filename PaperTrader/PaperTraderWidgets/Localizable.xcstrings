@@ -132,6 +132,18 @@
           }
         }
       }
+    },
+    "widget_price_updated_ago %@": {
+      "comment": "Live Activity label under a price that is no longer updating. %@ is a running time such as \"2 min, 5 sec\".",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updated %@ ago"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

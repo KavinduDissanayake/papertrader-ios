@@ -11,7 +11,7 @@
 
 import BackgroundTasks
 import Foundation
-import os
+import Utils
 import WidgetKit
 import Domain
 
@@ -29,7 +29,6 @@ final class BackgroundPriceService: BackgroundPriceRefreshing {
     private let liveActivity: any LiveActivityRefreshing
     private let widgets: any WidgetReloading
     private let scheduler: any AppRefreshScheduling
-    private let logger = Logger(subsystem: "com.kdmobileapps.PaperTrader", category: "BackgroundRefresh")
 
     init(prices: any LatestPriceFetching,
          wallets: any WalletRepository,
@@ -47,7 +46,7 @@ final class BackgroundPriceService: BackgroundPriceRefreshing {
         // Runs even on failure or expiry: a run that does not reschedule ends background refresh for good.
         defer { scheduleNext() }
         guard let price = await prices.latestPrice() else {
-            logger.error("Background refresh: no price from any Binance host")
+            Log.warning("Background refresh: no price from any Binance host", category: "BackgroundRefresh")
             return
         }
         guard !Task.isCancelled else { return }
@@ -56,7 +55,7 @@ final class BackgroundPriceService: BackgroundPriceRefreshing {
             await liveActivity.update(snapshot, staleDate: .now.addingTimeInterval(Self.staleAfter))
             widgets.reloadAllTimelines()
         } catch {
-            logger.error("Background refresh: wallet read failed: \(error.localizedDescription)")
+            Log.error("Background refresh: wallet read failed: \(error.localizedDescription)", category: "BackgroundRefresh")
         }
     }
 
@@ -65,8 +64,8 @@ final class BackgroundPriceService: BackgroundPriceRefreshing {
             try scheduler.schedule(identifier: Self.taskIdentifier,
                                    earliestBeginDate: .now.addingTimeInterval(Self.refreshInterval))
         } catch {
-            // Expected on the Simulator and when Background App Refresh is off in Settings.
-            logger.error("Background refresh: could not schedule: \(error.localizedDescription)")
+            // Happens when the user has turned Background App Refresh off in Settings.
+            Log.error("Background refresh: could not schedule: \(error.localizedDescription)", category: "BackgroundRefresh")
         }
     }
 }
@@ -74,20 +73,23 @@ final class BackgroundPriceService: BackgroundPriceRefreshing {
 // MARK: - System adapters
 
 struct BGTaskAppRefreshScheduler: AppRefreshScheduling {
-    private static let logger = Logger(subsystem: "com.kdmobileapps.PaperTrader", category: "BackgroundRefresh")
-
     func schedule(identifier: String, earliestBeginDate: Date) throws {
+        #if targetEnvironment(simulator)
+        // The Simulator has no background tasks: asking only produces an error. A real device schedules normally.
+        Log.info("Background refresh skipped: not available in the Simulator", category: "BackgroundRefresh")
+        #else
         let request = BGAppRefreshTaskRequest(identifier: identifier)
         request.earliestBeginDate = earliestBeginDate
         // Replaces any pending request with the same identifier, so calling it often is safe.
         if #available(iOS 27, *) {
             // iOS 27 reports some failures only through the callback; they are logged, as the next background entry retries.
             BGTaskScheduler.shared.submitTaskRequest(request) { error in
-                if let error { Self.logger.error("Refresh not scheduled: \(error.localizedDescription, privacy: .public)") }
+                if let error { Log.error("Refresh not scheduled: \(error.localizedDescription)", category: "BackgroundRefresh") }
             }
         } else {
             try BGTaskScheduler.shared.submit(request)
         }
+        #endif
     }
 }
 

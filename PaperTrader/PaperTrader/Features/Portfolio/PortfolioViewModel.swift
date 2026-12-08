@@ -21,6 +21,8 @@ final class PortfolioViewModel: BaseViewModel<PortfolioActionId> {
         didSet { if wallet != oldValue { lastActivityUpdate = nil } }
     }
     private(set) var price: Decimal?
+    /// When `price` arrived. The Live Activity shows its age once updates stop.
+    @ObservationIgnored private var priceReceivedAt: Date?
 
     /// The "Show on Lock Screen" switch. Setting it starts or ends the Live Activity.
     var isLiveActivityOn = false {
@@ -36,16 +38,19 @@ final class PortfolioViewModel: BaseViewModel<PortfolioActionId> {
     @ObservationIgnored private let actions: any PortfolioActions
     @ObservationIgnored private let now: @MainActor () -> Date
     @ObservationIgnored private var lastActivityUpdate: Date?
+    /// The Live Activity refresh clock; tests pass a silent one so only their own refreshes run.
+    @ObservationIgnored private let ticks: @Sendable () -> AsyncStream<Void>
     /// The system budgets Live Activity updates and the price refreshes every second, so send at most one per window.
     @ObservationIgnored private let activityUpdateInterval: TimeInterval = 5
 
     init(actions: any PortfolioActions,
-         now: @escaping @MainActor () -> Date = { .now }) {
+         now: @escaping @MainActor () -> Date = { .now },
+         ticks: @escaping @Sendable () -> AsyncStream<Void> = PortfolioViewModel.everySecond) {
         self.actions = actions
         self.now = now
+        self.ticks = ticks
         super.init()
-        // An activity left on the Lock Screen by a previous launch: show the switch as on.
-        if actions.isLiveActivityActive { isLiveActivityOn = true }
+        // No side effects here: SwiftUI builds throwaway copies on every redraw, and each one would send its own updates.
     }
 
     var totalValue: Decimal? {
@@ -63,7 +68,8 @@ final class PortfolioViewModel: BaseViewModel<PortfolioActionId> {
     }
 
     /// App launch: loads the position and, unless the user turned it off, puts it on the Lock Screen
-    /// straight away, so it does not wait for the Portfolio tab to be opened.
+    /// straight away, so it does not wait for the Portfolio tab to be opened. An activity left by a
+    /// previous launch is picked up, not started twice.
     func start() async {
         guard wallet == nil else { return }
         // A failure here is shown and retried by the Portfolio screen's own `load()`.
@@ -79,7 +85,10 @@ final class PortfolioViewModel: BaseViewModel<PortfolioActionId> {
     }
 
     func refreshPrice() async {
-        if let latest = await actions.latestPrice() { price = latest }
+        if let latest = await actions.latestTick() {
+            price = latest.price
+            priceReceivedAt = latest.receivedAt
+        }
         await updateLiveActivityIfDue()
     }
 
@@ -93,7 +102,7 @@ final class PortfolioViewModel: BaseViewModel<PortfolioActionId> {
 
     /// The wallet valued at the latest price; `nil` until the wallet has loaded.
     private var snapshot: PortfolioSnapshot? {
-        wallet.map { PortfolioSnapshot(wallet: $0, price: price) }
+        wallet.map { PortfolioSnapshot(wallet: $0, price: price, updatedAt: priceReceivedAt ?? now()) }
     }
 
     private func applyLiveActivity() {
@@ -114,12 +123,12 @@ final class PortfolioViewModel: BaseViewModel<PortfolioActionId> {
     /// Keeps the Live Activity current on every tab: the Portfolio screen's own refresh stops when another tab is shown.
     private func trackLiveActivity() {
         guard isLiveActivityOn else { cancel(.trackLiveActivity); return }
-        bind(.trackLiveActivity, stream: { Self.everySecond() }, onElement: { [weak self] _ in
+        bind(.trackLiveActivity, stream: ticks, onElement: { [weak self] _ in
             Task { await self?.refreshPrice() }
         })
     }
 
-    nonisolated private static func everySecond() -> AsyncStream<Void> {
+    nonisolated static func everySecond() -> AsyncStream<Void> {
         AsyncStream { continuation in
             let task = Task {
                 while !Task.isCancelled {

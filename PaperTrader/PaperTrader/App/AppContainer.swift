@@ -66,8 +66,6 @@ final class AppContainer: Sendable {
         }
     }
 
-#if DEBUG
     /// Container for SwiftUI previews and tests: trades are kept in memory only.
     static let preview = AppContainer(inMemory: true)
-#endif
 }

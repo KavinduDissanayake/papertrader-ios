@@ -7,7 +7,6 @@
 //  Preview-only sample data.
 //
 
-#if DEBUG
 import Foundation
 import Domain
 
@@ -19,4 +18,3 @@ extension Candle {
                       volume: 12, isClosed: true)
     }
 }
-#endif

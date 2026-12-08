@@ -31,6 +31,7 @@ struct PaperTraderApp: App {
             ZStack {
                 RootView()
                     .withAppDependencies(container: container)
+
                 if isSplashing {
                     SplashView { isSplashing = false }
                 }

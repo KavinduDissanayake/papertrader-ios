@@ -32,7 +32,8 @@ struct BackgroundPriceServiceTests {
         let before = Date.now
         await makeService(price: 60_000).refresh()
 
-        #expect(spy.activityUpdates.map(\.snapshot) == [PortfolioSnapshot(wallet: Self.holding, price: 60_000)])
+        #expect(spy.activityUpdates.map(\.snapshot.totalValue) == [PortfolioSnapshot(wallet: Self.holding, price: 60_000).totalValue])
+        #expect(spy.activityUpdates.first.map { ($0.snapshot.updatedAt ?? .distantPast) >= before } == true)
         #expect(spy.activityUpdates.first.map { $0.staleDate > before } == true)
         #expect(spy.widgetReloads == 1)
         #expect(spy.scheduled.map(\.identifier) == [BackgroundPriceService.taskIdentifier])

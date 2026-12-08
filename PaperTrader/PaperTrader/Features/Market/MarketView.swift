@@ -19,6 +19,7 @@ struct MarketView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var isPaused = false
     @Environment(BannerCenter.self) private var banners: BannerCenter?
+    @Environment(PortfolioViewModel.self) private var portfolio: PortfolioViewModel?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The trade sheet zooms out of the Buy / Sell button that opened it (iOS 18+).
     @Namespace private var tradeZoom
@@ -79,7 +80,8 @@ struct MarketView: View {
         // only one that reacts to scene phase. Extract `.onScenePhase` when a second screen needs it.
         // Returning goes background -> inactive -> active, so remember the pause instead of checking `old`.
         .onChange(of: scenePhase) { _, new in
-            if new == .background { viewModel.pause(); isPaused = true }
+            // The Live Activity needs the price while the app is in the background, so the socket stays open for it.
+            if new == .background { viewModel.pause(keepsStreaming: portfolio?.isLiveActivityOn == true); isPaused = true }
             if new == .active, isPaused { isPaused = false; viewModel.resume() }
         }
         .onChange(of: viewModel.connection) { old, new in announceConnectionChange(from: old, to: new) }

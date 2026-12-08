@@ -23,7 +23,7 @@ struct PositionLockScreenView: View {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 PairLabel()
                 AmountText(value: state.price, font: .priceHero, isDimmed: isStale)
-                if isStale { StalePriceLabel() }
+                if isStale { StalePriceLabel(since: state.updatedAt) }
             }
             Spacer(minLength: Spacing.sm)
             PositionSummary(state: state)

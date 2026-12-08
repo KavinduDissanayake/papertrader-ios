@@ -19,6 +19,7 @@
 
 import Foundation
 import Alamofire
+import Utils
 
 public struct AlamofireHTTPClient: HTTPClient, @unchecked Sendable {
     // `@unchecked`: Alamofire's `Session` is internally thread-safe (it serialises
@@ -36,7 +37,8 @@ public struct AlamofireHTTPClient: HTTPClient, @unchecked Sendable {
         configuration.timeoutIntervalForRequest = 10
         configuration.timeoutIntervalForResource = 20
         configuration.waitsForConnectivity = false
-        return Session(configuration: configuration)
+        // Request/response logging in debug builds; release builds get no monitor at all.
+        return Session(configuration: configuration, eventMonitors: Log.isEnabled ? [NetworkLogger()] : [])
     }
 
     public func data(for request: URLRequest) async throws -> (Data, HTTPURLResponse) {

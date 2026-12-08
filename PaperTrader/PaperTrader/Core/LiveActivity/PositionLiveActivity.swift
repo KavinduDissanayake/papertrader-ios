@@ -16,18 +16,13 @@ import DesignSystem
 @MainActor
 final class PositionLiveActivity: LiveActivityControlling {
 
-    /// The app only updates while it runs; after this long without an update the system draws the content as stale.
+    /// After this long without a new price the system draws the content as stale ("Updated … ago").
     private let staleAfter: TimeInterval = 60
     /// Picks up an activity that survived an app relaunch, so the toggle and updates keep working.
     private var activity = Activity<PositionActivityAttributes>.activities.first
-    /// Sends the push token and wallet to the relay; `nil` while no relay is configured.
-    private let pushSync: LiveActivityPushSync?
-    private var tokenTask: Task<Void, Never>?
-
-    init(pushSync: LiveActivityPushSync? = nil) {
-        self.pushSync = pushSync
-        if let activity { observePushToken(of: activity) }
-    }
+    /// Keeps the app running in the background so the price keeps moving on the Lock Screen (demo only).
+    private let keepAlive = BackgroundKeepAlive()
+    private var dismissalWatcher: Task<Void, Never>?
 
     var isAvailable: Bool { ActivityAuthorizationInfo().areActivitiesEnabled }
     /// False once the user swipes the activity away on the Lock Screen, so the switch can show it and restart it.
@@ -35,37 +30,42 @@ final class PositionLiveActivity: LiveActivityControlling {
 
     func start(_ snapshot: PortfolioSnapshot) async throws {
         guard !isActive else { return }
-        // A push token only when a relay can use it; otherwise the app alone updates the activity.
-        let activity = try Activity.request(attributes: PositionActivityAttributes(), content: content(snapshot),
-                                            pushType: pushSync == nil ? nil : .token)
+        let activity = try Activity.request(attributes: PositionActivityAttributes(), content: content(snapshot))
         self.activity = activity
-        observePushToken(of: activity)
-        await pushSync?.snapshotChanged(snapshot)
+        keepAwake(while: activity)
     }
 
     func update(_ snapshot: PortfolioSnapshot) async {
-        await activity?.update(content(snapshot))
-        await pushSync?.snapshotChanged(snapshot)
+        guard let activity else { return }
+        if isActive { keepAwake(while: activity) }   // also covers an activity that survived a relaunch
+        await activity.update(content(snapshot))
     }
 
     func end() async {
-        tokenTask?.cancel()
+        stopKeepingAwake()
         await activity?.end(nil, dismissalPolicy: .immediate)
         activity = nil
-        await pushSync?.ended()
     }
 
-    /// The token arrives shortly after `request` and can rotate; the relay needs the current one.
-    private func observePushToken(of activity: Activity<PositionActivityAttributes>) {
-        guard let pushSync else { return }
-        tokenTask?.cancel()
-        tokenTask = Task {
-            for await token in activity.pushTokenUpdates { await pushSync.tokenChanged(token) }
+    private func keepAwake(while activity: Activity<PositionActivityAttributes>) {
+        guard dismissalWatcher == nil else { return }
+        keepAlive.start()
+        // Swiped away on the Lock Screen: nothing left to update, so let iOS suspend the app again.
+        dismissalWatcher = Task { [weak self] in
+            for await state in activity.activityStateUpdates where state == .dismissed || state == .ended { break }
+            self?.stopKeepingAwake()
         }
     }
 
+    private func stopKeepingAwake() {
+        keepAlive.stop()
+        dismissalWatcher?.cancel()
+        dismissalWatcher = nil
+    }
+
     private func content(_ snapshot: PortfolioSnapshot) -> ActivityContent<PortfolioSnapshot> {
-        ActivityContent(state: snapshot, staleDate: Date.now.addingTimeInterval(staleAfter))
+        // Counted from when the price arrived, not from this send: re-sending an old price must not make it look fresh.
+        ActivityContent(state: snapshot, staleDate: (snapshot.updatedAt ?? .now).addingTimeInterval(staleAfter))
     }
 }
 

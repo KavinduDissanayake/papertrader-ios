@@ -29,7 +29,7 @@ struct AppDependenciesModifier: ViewModifier {
         _container = State(initialValue: container)
         _router = State(initialValue: router)
         let actions = DefaultPortfolioActions(wallet: container.ledger, market: container.marketStore,
-                                              liveActivity: PositionLiveActivity(pushSync: .configured()))
+                                              liveActivity: PositionLiveActivity())
         _portfolio = State(initialValue: PortfolioViewModel(actions: actions))
         self.startsLiveActivity = startsLiveActivity
     }
@@ -51,13 +51,11 @@ extension View {
         modifier(AppDependenciesModifier(container: container, router: Router(), startsLiveActivity: true))
     }
 
-#if DEBUG
     /// Preview / test wiring with fakes — use in every `#Preview`.
     @MainActor func withPreviewDependencies(router: Router? = nil) -> some View {
         FontRegistry.registerAll()   // previews don't run the App's init
         return modifier(AppDependenciesModifier(container: .preview, router: router ?? Router(), startsLiveActivity: false))
     }
-#endif
 }
 
 // MARK: - Environment plumbing

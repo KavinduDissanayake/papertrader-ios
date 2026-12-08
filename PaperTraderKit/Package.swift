@@ -8,8 +8,9 @@
 //   Domain       → pure business logic. Imports Foundation only.
 //   Data         → networking + persistence. Depends on Domain.
 //   DesignSystem → reusable SwiftUI components + formatters. No Data access.
+//   Utils        → shared helpers with no app knowledge (logging). Foundation only.
 //
-// The App target imports all three and wires them together in AppContainer.
+// The App target imports all of them and wires them together in AppContainer.
 // `Domain` + `Data` together form the boundary that could move into a
 // Kotlin Multiplatform shared module without touching the SwiftUI layer.
 
@@ -25,6 +26,7 @@ let package = Package(
         .library(name: "Domain",       targets: ["Domain"]),
         .library(name: "Data",         targets: ["Data"]),
         .library(name: "DesignSystem", targets: ["DesignSystem"]),
+        .library(name: "Utils",        targets: ["Utils"]),
     ],
     dependencies: [
         // HTTP networking. Used ONLY inside Data, behind the `HTTPClient` protocol.
@@ -47,6 +49,7 @@ let package = Package(
             name: "Data",
             dependencies: [
                 "Domain",
+                "Utils",
                 .product(name: "Alamofire", package: "Alamofire"),
             ],
             swiftSettings: [.enableUpcomingFeature("ApproachableConcurrency")]
@@ -55,6 +58,16 @@ let package = Package(
             name: "DataTests",
             dependencies: ["Data", "Domain"],
             resources: [.copy("Fixtures")]
+        ),
+
+        // MARK: - Utils (logging, no app knowledge) → depends on nothing
+        .target(
+            name: "Utils",
+            swiftSettings: [.enableUpcomingFeature("ApproachableConcurrency")]
+        ),
+        .testTarget(
+            name: "UtilsTests",
+            dependencies: ["Utils"]
         ),
 
         // MARK: - DesignSystem (SwiftUI components) → no dependency on Data

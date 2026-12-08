@@ -9,6 +9,7 @@
 //
 
 import Foundation
+import Utils
 
 protocol WebSocketConnection: Sendable {
     /// Next text message. Throws when the socket closes or the task is cancelled.
@@ -26,6 +27,7 @@ struct URLSessionWebSocketConnector: WebSocketConnecting {
     func connect(to url: URL) -> any WebSocketConnection {
         let task = session.webSocketTask(with: url)
         task.resume()
+        Log.network("🔌 WebSocket connect \(url.absoluteString)", category: "WebSocket")
         return URLSessionWebSocketConnection(task: task)
     }
 }
@@ -35,10 +37,20 @@ private struct URLSessionWebSocketConnection: WebSocketConnection, @unchecked Se
 
     func receive() async throws -> String {
         // URLSessionWebSocketTask ignores Swift task cancellation; cancel the socket instead.
-        let message = try await withTaskCancellationHandler {
-            try await task.receive()
-        } onCancel: {
-            task.cancel(with: .goingAway, reason: nil)
+        // Messages themselves are not logged: the price stream sends several per second.
+        let message: URLSessionWebSocketTask.Message
+        do {
+            message = try await withTaskCancellationHandler {
+                try await task.receive()
+            } onCancel: {
+                task.cancel(with: .goingAway, reason: nil)
+            }
+        } catch {
+            // A cancel is our own pause (app to background) or a reconnect, not a problem worth a warning.
+            if (error as? URLError)?.code != .cancelled {
+                Log.warning("WebSocket closed: \(error.localizedDescription)", category: "WebSocket")
+            }
+            throw error
         }
         switch message {
         case .string(let text): return text
@@ -47,5 +59,8 @@ private struct URLSessionWebSocketConnection: WebSocketConnection, @unchecked Se
         }
     }
 
-    func cancel() { task.cancel(with: .goingAway, reason: nil) }
+    func cancel() {
+        Log.network("🔌 WebSocket cancel \(task.originalRequest?.url?.absoluteString ?? "")", category: "WebSocket")
+        task.cancel(with: .goingAway, reason: nil)
+    }
 }

@@ -39,7 +39,7 @@ struct PositionLiveActivity: Widget {
                         }
                         Spacer(minLength: Spacing.sm)
                         VStack(alignment: .trailing, spacing: Spacing.xs) {
-                            if context.isStale { StalePriceLabel() }
+                            if context.isStale { StalePriceLabel(since: context.state.updatedAt) }
                             if let amount = context.state.profitLoss, let fraction = context.state.profitLossFraction {
                                 ProfitLossRow(amount: amount, fraction: fraction)
                             }

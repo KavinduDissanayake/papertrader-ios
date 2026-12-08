@@ -7,7 +7,6 @@
 //  Preview-only sample data.
 //
 
-#if DEBUG
 import Foundation
 import Domain
 
@@ -17,4 +16,3 @@ extension Trade {
               executedAt: .now, walletAfter: Wallet(usd: 7_500, btc: 0.02566))
     }
 }
-#endif

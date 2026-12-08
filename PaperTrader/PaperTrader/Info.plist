@@ -6,16 +6,10 @@
 	<array>
 		<string>com.kdmobileapps.PaperTrader.price-refresh</string>
 	</array>
-	<key>NSSupportsLiveActivities</key>
-	<true/>
-	<key>NSSupportsLiveActivitiesFrequentUpdates</key>
-	<true/>
-	<key>PTLiveActivityRelayURL</key>
-	<string>$(LIVE_ACTIVITY_RELAY_URL)</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
-		<string>remote-notification</string>
+		<string>audio</string>
 	</array>
 </dict>
 </plist>
