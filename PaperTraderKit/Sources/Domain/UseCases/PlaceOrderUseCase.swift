@@ -5,8 +5,10 @@
 //  Created by Kavindu Dissanayake on 2026-12-08.
 //
 //  Buy / Sell tap → validated, executed and saved trade.
-//  An actor, so two quick taps run one after the other and the second one
-//  sees the wallet the first one produced (no double spend).
+//  Orders run strictly one after another, so the second of two quick taps
+//  sees the wallet the first one produced (no double spend). An actor alone
+//  is not enough: it is re-entrant at every `await`, so both orders could
+//  read the same wallet before either is saved.
 //
 
 import Foundation
@@ -20,6 +22,8 @@ public actor PlaceOrderUseCase {
     private let engine: TradingEngine
     private let rules: [any OrderValidationRule]
     private let now: @Sendable () -> Date
+    /// The order currently running (or last run); the next order waits for it.
+    private var lastOrder: Task<Trade, any Error>?
 
     public init(
         ledger: any Ledger,
@@ -35,8 +39,18 @@ public actor PlaceOrderUseCase {
         self.now = now
     }
 
-    /// Executes `order` at the live price at the moment of the call.
+    /// Executes `order` at the live price at the moment it runs.
     public func execute(_ order: MarketOrder) async throws(TradingError) -> Trade {
+        let previous = lastOrder
+        let current = Task {
+            _ = await previous?.result
+            return try await run(order)
+        }
+        lastOrder = current
+        do { return try await current.value } catch let error as TradingError { throw error } catch { throw .persistenceFailed }
+    }
+
+    private func run(_ order: MarketOrder) async throws(TradingError) -> Trade {
         let wallet: Wallet
         do { wallet = try await ledger.wallet() } catch { throw .persistenceFailed }
 
