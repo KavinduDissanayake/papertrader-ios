@@ -36,11 +36,11 @@ public enum MarketError: Error, Equatable, Sendable {
 extension MarketError: LocalizedError {
     public var errorDescription: String? {
         switch self {
-        case .offline:           return "You're offline."
-        case .connectionLost:    return "Connection lost. Reconnecting…"
-        case .serverError(let c): return "Server error (\(c))."
-        case .rateLimited:       return "Too many requests. Retrying shortly."
-        case .decodingFailed:    return "Received unexpected market data."
+        case .offline:           return String(localized: "error_offline", bundle: .module)
+        case .connectionLost:    return String(localized: "error_connection_lost", bundle: .module)
+        case .serverError(let c): return String(localized: "error_server \(c)", bundle: .module)
+        case .rateLimited:       return String(localized: "error_rate_limited", bundle: .module)
+        case .decodingFailed:    return String(localized: "error_decoding_failed", bundle: .module)
         case .unknown(let m):    return m
         }
     }

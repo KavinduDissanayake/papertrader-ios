@@ -1,0 +1,510 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "candle_close_short": {
+      "comment": "Tooltip row label: candle close price (one letter).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C"
+          }
+        }
+      }
+    },
+    "candle_high_short": {
+      "comment": "Tooltip row label: candle high price (one letter).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "H"
+          }
+        }
+      }
+    },
+    "candle_low_short": {
+      "comment": "Tooltip row label: candle low price (one letter).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L"
+          }
+        }
+      }
+    },
+    "candle_open_short": {
+      "comment": "Tooltip row label: candle open price (one letter).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O"
+          }
+        }
+      }
+    },
+    "common_close": {
+      "comment": "Toolbar button that dismisses a sheet.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        }
+      }
+    },
+    "common_done": {
+      "comment": "Button that finishes a flow and dismisses the sheet.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "history_empty_message": {
+      "comment": "Empty state message when there are no trades.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your buys and sells will show here."
+          }
+        }
+      }
+    },
+    "history_empty_title": {
+      "comment": "Empty state title when there are no trades.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No trades yet"
+          }
+        }
+      }
+    },
+    "history_side_buy": {
+      "comment": "Trade row label for a buy order.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy"
+          }
+        }
+      }
+    },
+    "history_side_sell": {
+      "comment": "Trade row label for a sell order.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sell"
+          }
+        }
+      }
+    },
+    "history_title": {
+      "comment": "Navigation title of the trade history screen.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "History"
+          }
+        }
+      }
+    },
+    "market_chart_accessibility %lld": {
+      "comment": "VoiceOver label of the candlestick chart. %lld = number of candles shown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Price chart, %lld candles"
+          }
+        }
+      }
+    },
+    "market_interval_picker": {
+      "comment": "Accessibility label of the candle interval picker (1m, 5m …).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interval"
+          }
+        }
+      }
+    },
+    "market_title": {
+      "comment": "Navigation title of the market screen: the traded pair.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BTC / USD"
+          }
+        }
+      }
+    },
+    "portfolio_balance_btc": {
+      "comment": "Row label: bitcoin balance.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BTC"
+          }
+        }
+      }
+    },
+    "portfolio_balance_usd": {
+      "comment": "Row label: US dollar balance.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USD"
+          }
+        }
+      }
+    },
+    "portfolio_balances": {
+      "comment": "Section header for the USD and BTC balances.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balances"
+          }
+        }
+      }
+    },
+    "portfolio_btc_price": {
+      "comment": "Row label: live bitcoin price.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BTC price"
+          }
+        }
+      }
+    },
+    "portfolio_pnl_down_accessibility %@": {
+      "comment": "VoiceOver label for a loss. %@ = formatted USD amount.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profit and loss down %@"
+          }
+        }
+      }
+    },
+    "portfolio_pnl_up_accessibility %@": {
+      "comment": "VoiceOver label for a gain. %@ = formatted USD amount.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profit and loss up %@"
+          }
+        }
+      }
+    },
+    "portfolio_reset_button": {
+      "comment": "Destructive button that starts the account reset.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset account"
+          }
+        }
+      }
+    },
+    "portfolio_reset_confirm_action": {
+      "comment": "Destructive confirm button in the reset dialog.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset"
+          }
+        }
+      }
+    },
+    "portfolio_reset_confirm_message": {
+      "comment": "Message of the reset confirmation dialog.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All trades will be deleted. This cannot be undone."
+          }
+        }
+      }
+    },
+    "portfolio_reset_confirm_title": {
+      "comment": "Title of the reset confirmation dialog.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset account?"
+          }
+        }
+      }
+    },
+    "portfolio_reset_footer": {
+      "comment": "Footer under the reset button explaining what it does.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clears all trades and restores $10,000."
+          }
+        }
+      }
+    },
+    "portfolio_title": {
+      "comment": "Navigation title of the portfolio screen.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portfolio"
+          }
+        }
+      }
+    },
+    "portfolio_total_value": {
+      "comment": "Section header: wallet value in USD at the live price.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total value"
+          }
+        }
+      }
+    },
+    "portfolio_waiting_for_price": {
+      "comment": "Shown instead of the price before the first live tick arrives.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for price"
+          }
+        }
+      }
+    },
+    "tab_history": {
+      "comment": "Tab bar title for the list of executed trades.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "History"
+          }
+        }
+      }
+    },
+    "tab_market": {
+      "comment": "Tab bar title for the live market screen.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Market"
+          }
+        }
+      }
+    },
+    "tab_portfolio": {
+      "comment": "Tab bar title for balances and profit and loss.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portfolio"
+          }
+        }
+      }
+    },
+    "trade_bought_amount %@": {
+      "comment": "Fill confirmation headline after a buy. %@ = formatted BTC amount.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bought %@"
+          }
+        }
+      }
+    },
+    "trade_buy_at_market": {
+      "comment": "Confirm button that places a market buy order.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy at market"
+          }
+        }
+      }
+    },
+    "trade_buy_button": {
+      "comment": "Market screen button that opens the buy sheet.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy"
+          }
+        }
+      }
+    },
+    "trade_estimate_at_price %@": {
+      "comment": "Live price next to the order estimate. %@ = formatted USD price.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "@ %@"
+          }
+        }
+      }
+    },
+    "trade_filled_detail %@ %@": {
+      "comment": "Fill confirmation detail. %1$@ = USD total, %2$@ = execution price.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "for %1$@ at %2$@"
+          }
+        }
+      }
+    },
+    "trade_sell_at_market": {
+      "comment": "Confirm button that places a market sell order.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sell at market"
+          }
+        }
+      }
+    },
+    "trade_sell_button": {
+      "comment": "Market screen button that opens the sell sheet.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sell"
+          }
+        }
+      }
+    },
+    "trade_sheet_buy_title": {
+      "comment": "Navigation title of the trade sheet when buying.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy BTC"
+          }
+        }
+      }
+    },
+    "trade_sheet_sell_title": {
+      "comment": "Navigation title of the trade sheet when selling.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sell BTC"
+          }
+        }
+      }
+    },
+    "trade_sold_amount %@": {
+      "comment": "Fill confirmation headline after a sell. %@ = formatted BTC amount.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sold %@"
+          }
+        }
+      }
+    },
+    "trade_unit_picker": {
+      "comment": "Accessibility label of the USD / BTC amount unit picker.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unit"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

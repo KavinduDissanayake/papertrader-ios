@@ -1,0 +1,150 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "error_below_minimum %@": {
+      "comment": "Order error: below the exchange minimum. %@ = minimum in USD.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimum order is $%@."
+          }
+        }
+      }
+    },
+    "error_connection_lost": {
+      "comment": "Market error: the price stream dropped and is reconnecting.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connection lost. Reconnecting…"
+          }
+        }
+      }
+    },
+    "error_decoding_failed": {
+      "comment": "Market error: the exchange response could not be read.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Received unexpected market data."
+          }
+        }
+      }
+    },
+    "error_insufficient_btc": {
+      "comment": "Order error: not enough bitcoin for this sell.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insufficient BTC balance."
+          }
+        }
+      }
+    },
+    "error_insufficient_usd": {
+      "comment": "Order error: not enough dollars for this buy.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insufficient USD balance."
+          }
+        }
+      }
+    },
+    "error_invalid_amount": {
+      "comment": "Order error: the amount is empty, zero or negative.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter an amount greater than zero."
+          }
+        }
+      }
+    },
+    "error_offline": {
+      "comment": "Market error: the device has no network.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're offline."
+          }
+        }
+      }
+    },
+    "error_persistence_failed": {
+      "comment": "Order error: the trade could not be written to storage.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not save the trade. Please try again."
+          }
+        }
+      }
+    },
+    "error_price_unavailable": {
+      "comment": "Order error: no live price has arrived yet.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live price not available yet."
+          }
+        }
+      }
+    },
+    "error_rate_limited": {
+      "comment": "Market error: the exchange rate-limited the app.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many requests. Retrying shortly."
+          }
+        }
+      }
+    },
+    "error_server %lld": {
+      "comment": "Market error: the exchange returned an HTTP error. %lld = status code.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server error (%lld)."
+          }
+        }
+      }
+    },
+    "error_stale_price": {
+      "comment": "Order error: the last price is too old to trade on.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Price is stale. Waiting for live data."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

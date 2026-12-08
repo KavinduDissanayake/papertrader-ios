@@ -10,7 +10,7 @@
 import Foundation
 
 /// A single K-line bar for the chart.
-public struct Candle: Equatable, Hashable, Sendable, Identifiable {
+public struct Candle: Equatable, Hashable, Sendable, Identifiable, Codable {
 
     /// Candle open time. Also the identity: one candle per open time per interval.
     public let openTime: Date

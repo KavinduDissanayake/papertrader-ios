@@ -23,7 +23,13 @@ enum AppTab: String, Hashable, CaseIterable, Identifiable {
     case market, portfolio, history
 
     var id: String { rawValue }
-    var title: String { rawValue.capitalized }
+    var title: String {
+        switch self {
+        case .market:    String(localized: "tab_market")
+        case .portfolio: String(localized: "tab_portfolio")
+        case .history:   String(localized: "tab_history")
+        }
+    }
     var systemImage: String {
         switch self {
         case .market:    "chart.xyaxis.line"

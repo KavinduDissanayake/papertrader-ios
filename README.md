@@ -20,6 +20,14 @@ Xcode resolves the Swift packages on first open; no other setup is needed.
 - `PaperTrader/PaperTrader/Features/<Feature>/`: one thin screen view and its view model.
   Small sub-views live in `Components/`, one per file, each with a `#Preview`.
 
+## Localization
+
+All user-facing text lives in String Catalogs (`Localizable.xcstrings`): one in the app, one in
+`DesignSystem` and one in `Domain` (error messages). Keys are snake_case and say where the text is used
+(`tab_market` → "Market", `portfolio_reset_button` → "Reset account"); every key has a comment for
+translators. Code uses the key, never the English text: `Text("history_title")`, or
+`String(localized: "error_offline", bundle: .module)` inside the packages.
+
 ## Code style: SwiftLint
 
 The repo is linted with [SwiftLint](https://github.com/realm/SwiftLint) using `.swiftlint.yml` at the root.

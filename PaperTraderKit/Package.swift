@@ -17,6 +17,7 @@ import PackageDescription
 
 let package = Package(
     name: "PaperTraderKit",
+    defaultLocalization: "en",
     platforms: [
         .iOS(.v17)          // SwiftData + @Observable require iOS 17
     ],
@@ -33,6 +34,7 @@ let package = Package(
         // MARK: - Domain (pure Swift, no frameworks)
         .target(
             name: "Domain",
+            resources: [.process("Resources")],   // Localizable.xcstrings for error messages
             swiftSettings: [.enableUpcomingFeature("ApproachableConcurrency")]
         ),
         .testTarget(

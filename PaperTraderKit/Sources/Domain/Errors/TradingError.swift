@@ -40,19 +40,19 @@ extension TradingError: LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .invalidAmount:
-            return "Enter an amount greater than zero."
+            return String(localized: "error_invalid_amount", bundle: .module)
         case .belowMinimumOrder(let min):
-            return "Minimum order is $\(min)."
+            return String(localized: "error_below_minimum \(min.description)", bundle: .module)
         case .insufficientUSD:
-            return "Insufficient USD balance."
+            return String(localized: "error_insufficient_usd", bundle: .module)
         case .insufficientBTC:
-            return "Insufficient BTC balance."
+            return String(localized: "error_insufficient_btc", bundle: .module)
         case .priceUnavailable:
-            return "Live price not available yet."
+            return String(localized: "error_price_unavailable", bundle: .module)
         case .stalePrice:
-            return "Price is stale. Waiting for live data."
+            return String(localized: "error_stale_price", bundle: .module)
         case .persistenceFailed:
-            return "Could not save the trade. Please try again."
+            return String(localized: "error_persistence_failed", bundle: .module)
         }
     }
 }
