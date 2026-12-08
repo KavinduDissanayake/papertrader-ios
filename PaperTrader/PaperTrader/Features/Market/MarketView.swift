@@ -86,26 +86,75 @@ struct MarketView: View {
 }
 
 /// Wick (high–low) plus body (open–close) per candle, green when it closed up.
+/// Touch and drag shows a tooltip with that candle's time and open/high/low/close.
 private struct CandlestickChart: View {
     let candles: [Candle]
 
+    @State private var selectedTime: Date?
+    private let formatter = PriceFormatter()
+
     var body: some View {
-        Chart(candles) { candle in
-            let color: Color = candle.isBullish ? .priceUp : .priceDown
-            RuleMark(x: .value("Time", candle.openTime),
-                     yStart: .value("Low", candle.low.double),
-                     yEnd: .value("High", candle.high.double))
-                .foregroundStyle(color)
-                .lineStyle(StrokeStyle(lineWidth: 1))
-            RectangleMark(x: .value("Time", candle.openTime),
-                          yStart: .value("Open", candle.open.double),
-                          yEnd: .value("Close", candle.close.double),
-                          width: .ratio(0.6))
-                .foregroundStyle(color)
+        Chart {
+            ForEach(candles) { candle in
+                let color: Color = candle.isBullish ? .priceUp : .priceDown
+                RuleMark(x: .value("Time", candle.openTime),
+                         yStart: .value("Low", candle.low.double),
+                         yEnd: .value("High", candle.high.double))
+                    .foregroundStyle(color)
+                    .lineStyle(StrokeStyle(lineWidth: 1))
+                RectangleMark(x: .value("Time", candle.openTime),
+                              yStart: .value("Open", candle.open.double),
+                              yEnd: .value("Close", candle.close.double),
+                              width: .ratio(0.6))
+                    .foregroundStyle(color)
+            }
+            if let selected {
+                RuleMark(x: .value("Selected", selected.openTime))
+                    .foregroundStyle(Color.secondary.opacity(0.5))
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                    .annotation(position: .top, spacing: 0,
+                                overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
+                        tooltip(for: selected)
+                    }
+            }
         }
+        .chartXSelection(value: $selectedTime)
         .chartYScale(domain: .automatic(includesZero: false))
         .chartYAxis { AxisMarks(position: .trailing) }
         .accessibilityLabel("Price chart, \(candles.count) candles")
+    }
+
+    /// Candle closest to the touch point.
+    private var selected: Candle? {
+        guard let selectedTime else { return nil }
+        return candles.min { abs($0.openTime.timeIntervalSince(selectedTime)) < abs($1.openTime.timeIntervalSince(selectedTime)) }
+    }
+
+    private func tooltip(for candle: Candle) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(candle.openTime.formatted(date: .abbreviated, time: .shortened))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+            Grid(alignment: .leading, horizontalSpacing: Spacing.sm, verticalSpacing: 2) {
+                row("O", candle.open)
+                row("H", candle.high)
+                row("L", candle.low)
+                row("C", candle.close)
+            }
+        }
+        .foregroundStyle(.primary)
+        .padding(Spacing.sm)
+        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: Radius.control))
+        .overlay { RoundedRectangle(cornerRadius: Radius.control).stroke(Color.secondary.opacity(0.3)) }
+        .shadow(color: .black.opacity(0.12), radius: 6, y: 2)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func row(_ label: String, _ value: Decimal) -> some View {
+        GridRow {
+            Text(label).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+            Text(formatter.usd(value)).font(.priceCaption)
+        }
     }
 }
 
