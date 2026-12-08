@@ -1,0 +1,59 @@
+//
+//  AppDependencies.swift
+//  PaperTrader
+//
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
+//  One view modifier that injects every app-wide dependency (composition root
+//  + router) into the environment. The App, previews and UI tests all call the
+//  same `.withAppDependencies(...)`, so a new dependency is added in ONE place
+//  instead of chaining `.environment(...)` calls everywhere.
+//
+
+import SwiftUI
+
+/// Owns the app-wide dependencies for the lifetime of the view tree and puts
+/// them in the environment. `@State` keeps one instance across re-renders.
+struct AppDependenciesModifier: ViewModifier {
+    @State private var container: AppContainer
+    @State private var router: Router
+
+    init(container: AppContainer, router: Router) {
+        _container = State(initialValue: container)
+        _router = State(initialValue: router)
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.appContainer, container)
+            .environment(router)
+    }
+}
+
+extension View {
+    /// Production wiring: creates the composition root and router once.
+    func withAppDependencies() -> some View {
+        modifier(AppDependenciesModifier(container: AppContainer(), router: Router()))
+    }
+
+#if DEBUG
+    /// Preview / test wiring with fakes — use in every `#Preview`.
+    func withPreviewDependencies(router: Router = Router()) -> some View {
+        modifier(AppDependenciesModifier(container: .preview, router: router))
+    }
+#endif
+}
+
+// MARK: - Environment plumbing
+
+private struct AppContainerKey: EnvironmentKey {
+    @MainActor static let defaultValue = AppContainer()
+}
+
+extension EnvironmentValues {
+    /// Composition root, read with `@Environment(\.appContainer)`.
+    var appContainer: AppContainer {
+        get { self[AppContainerKey.self] }
+        set { self[AppContainerKey.self] = newValue }
+    }
+}

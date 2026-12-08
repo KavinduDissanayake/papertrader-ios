@@ -2,6 +2,8 @@
 //  RootView.swift
 //  PaperTrader
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Top-level navigation: one TabView, one NavigationStack per tab, each bound
 //  to the Router's path for that tab. Destinations are resolved by ViewFactory.
 //
@@ -32,6 +34,5 @@ struct RootView: View {
 
 #Preview {
     RootView()
-        .environment(\.appContainer, .preview)
-        .environment(Router())
+        .withPreviewDependencies()
 }
