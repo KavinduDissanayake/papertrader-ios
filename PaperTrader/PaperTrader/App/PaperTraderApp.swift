@@ -14,6 +14,9 @@ import DesignSystem
 @main
 struct PaperTraderApp: App {
 
+    /// Covers the app with the animated continuation of the launch screen, once per launch.
+    @State private var isSplashing = true
+
     init() {
         // Custom fonts live in the DesignSystem package, so they are registered
         // in code once at launch instead of via Info.plist.
@@ -22,8 +25,13 @@ struct PaperTraderApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .withAppDependencies()
+            ZStack {
+                RootView()
+                    .withAppDependencies()
+                if isSplashing {
+                    SplashView { isSplashing = false }
+                }
+            }
         }
     }
 }
