@@ -36,7 +36,7 @@ struct MarketView: View {
                     MarketHeader(price: viewModel.displayPrice, direction: labelDirection,
                                  connection: viewModel.connection, isStale: isStale(at: context.date))
                 }
-                Picker("Interval", selection: $viewModel.interval) {
+                Picker("market_interval_picker", selection: $viewModel.interval) {
                     ForEach(CandleInterval.allCases) { Text($0.displayName).tag($0) }
                 }
                 .pickerStyle(.segmented)
@@ -56,7 +56,7 @@ struct MarketView: View {
                 }
             }
         }
-        .navigationTitle("BTC / USD")
+        .navigationTitle("market_title")
         .task { if viewModel.candles.isEmpty { viewModel.start() } }
         // Lifecycle stays here, not in a shared modifier: this screen owns the socket and is the
         // only one that reacts to scene phase. Extract `.onScenePhase` when a second screen needs it.

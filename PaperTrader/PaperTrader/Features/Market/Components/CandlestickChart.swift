@@ -46,7 +46,7 @@ struct CandlestickChart: View {
         .chartXSelection(value: $selectedTime)
         .chartYScale(domain: .automatic(includesZero: false))
         .chartYAxis { AxisMarks(position: .trailing) }
-        .accessibilityLabel("Price chart, \(candles.count) candles")
+        .accessibilityLabel("market_chart_accessibility \(candles.count)")
     }
 
     /// Candle closest to the touch point.

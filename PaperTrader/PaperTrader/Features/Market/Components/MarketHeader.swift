@@ -22,7 +22,7 @@ struct MarketHeader: View {
             if let price {
                 PriceLabel(price: price, direction: direction)
             } else {
-                Text("—").textStyle(.priceHero).redacted(reason: .placeholder)
+                Text(verbatim: "—").textStyle(.priceHero).redacted(reason: .placeholder)
             }
             Spacer()
             ConnectionStatusPill(connection: connection, isStale: isStale)

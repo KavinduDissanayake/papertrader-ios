@@ -31,10 +31,10 @@ struct TradeSheet: View {
                 }
             }
             .padding(Spacing.md)
-            .navigationTitle(viewModel.side == .buy ? "Buy BTC" : "Sell BTC")
+            .navigationTitle(viewModel.side == .buy ? "trade_sheet_buy_title" : "trade_sheet_sell_title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("common_close") { dismiss() } }
             }
         }
         .task { viewModel.onAppear() }
@@ -44,7 +44,7 @@ struct TradeSheet: View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             WalletBalancesRow(wallet: viewModel.wallet)
 
-            Picker("Unit", selection: $viewModel.unit) {
+            Picker("trade_unit_picker", selection: $viewModel.unit) {
                 ForEach(TradeViewModel.Unit.allCases) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.segmented)
@@ -64,7 +64,7 @@ struct TradeSheet: View {
                     if viewModel.isLoading(for: .execute) {
                         ProgressView()
                     } else {
-                        Text(viewModel.side == .buy ? "Buy at market" : "Sell at market")
+                        Text(viewModel.side == .buy ? "trade_buy_at_market" : "trade_sell_at_market")
                     }
                 }
                 .frame(maxWidth: .infinity, minHeight: 44)

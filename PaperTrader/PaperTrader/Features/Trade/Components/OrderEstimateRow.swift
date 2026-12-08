@@ -20,15 +20,15 @@ struct OrderEstimateRow: View {
 
     var body: some View {
         HStack {
-            Text("≈").foregroundStyle(.secondary)
+            Text(verbatim: "≈").foregroundStyle(.secondary)
             if let estimate {
                 Text(isUSDAmount ? btc.btc(estimate) : usd.usd(estimate))
             } else {
-                Text("—")
+                Text(verbatim: "—")
             }
             Spacer()
             if let price {
-                Text("@ \(usd.usd(price))").foregroundStyle(.secondary)
+                Text("trade_estimate_at_price \(usd.usd(price))").foregroundStyle(.secondary)
             }
         }
         .font(.priceBody)

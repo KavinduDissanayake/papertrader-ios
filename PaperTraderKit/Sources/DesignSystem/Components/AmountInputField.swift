@@ -29,7 +29,7 @@ public struct AmountInputField: View {
                     .keyboardType(.decimalPad)
                     .font(.priceHero)
                     .minimumScaleFactor(0.5)
-                    .accessibilityLabel("Amount in \(unit)")
+                    .accessibilityLabel(String(localized: "amount_accessibility \(unit)", bundle: .module))
                 Text(unit)
                     .font(.priceBody)
                     .foregroundStyle(.secondary)
@@ -45,7 +45,7 @@ public struct AmountInputField: View {
                 Text(error)
                     .font(.footnote)
                     .foregroundStyle(Color.priceDown)
-                    .accessibilityLabel("Error: \(error)")
+                    .accessibilityLabel(String(localized: "amount_error_accessibility \(error)", bundle: .module))
             }
         }
     }

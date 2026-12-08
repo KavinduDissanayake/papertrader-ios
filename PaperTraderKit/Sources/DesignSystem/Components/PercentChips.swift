@@ -14,7 +14,7 @@ public struct PercentChips: View {
 
     private static let options: [(label: String, fraction: Decimal)] = [
         ("25%", Decimal(string: "0.25")!), ("50%", Decimal(string: "0.5")!),
-        ("75%", Decimal(string: "0.75")!), ("Max", 1),
+        ("75%", Decimal(string: "0.75")!), (String(localized: "percent_max", bundle: .module), 1),
     ]
 
     private let onSelect: (Decimal) -> Void

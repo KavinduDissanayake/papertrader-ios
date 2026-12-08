@@ -18,10 +18,10 @@ struct BalancesSection: View {
     private let btc = BTCFormatter()
 
     var body: some View {
-        Section("Balances") {
-            LabeledContent("USD", value: wallet.map { usd.usd($0.usd) } ?? "—")
-            LabeledContent("BTC", value: wallet.map { btc.btc($0.btc) } ?? "—")
-            LabeledContent("BTC price", value: price.map(usd.usd) ?? "Waiting for price")
+        Section("portfolio_balances") {
+            LabeledContent("portfolio_balance_usd", value: wallet.map { usd.usd($0.usd) } ?? "—")
+            LabeledContent("portfolio_balance_btc", value: wallet.map { btc.btc($0.btc) } ?? "—")
+            LabeledContent("portfolio_btc_price", value: price.map(usd.usd) ?? String(localized: "portfolio_waiting_for_price"))
         }
     }
 }

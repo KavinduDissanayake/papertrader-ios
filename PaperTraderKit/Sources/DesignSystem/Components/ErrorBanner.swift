@@ -27,7 +27,7 @@ public struct ErrorBanner: View {
                 .font(.footnote)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let retry {
-                Button("Retry", action: retry)
+                Button(String(localized: "error_retry", bundle: .module), action: retry)
                     .font(.footnote.weight(.semibold))
                     .buttonStyle(.bordered)
                     .controlSize(.small)

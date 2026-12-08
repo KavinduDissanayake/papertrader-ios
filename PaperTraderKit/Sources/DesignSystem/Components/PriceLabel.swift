@@ -31,7 +31,7 @@ public struct PriceLabel: View {
             .foregroundStyle(tint)
             .contentTransition(.numericText(value: price.doubleValue))
             .animation(.easeOut(duration: 0.25), value: price)
-            .accessibilityLabel("Price \(formatter.usd(price))")
+            .accessibilityLabel(String(localized: "price_accessibility \(formatter.usd(price))", bundle: .module))
     }
 
     private var tint: Color {

@@ -22,7 +22,7 @@ struct PortfolioView: View {
 
     var body: some View {
         List {
-            Section("Total value") {
+            Section("portfolio_total_value") {
                 Text(viewModel.totalValue.map(usd.usd) ?? "—")
                     .font(.priceHero)
                 if let pnl = viewModel.profitAndLoss {
@@ -31,19 +31,19 @@ struct PortfolioView: View {
             }
             BalancesSection(wallet: viewModel.wallet, price: viewModel.price)
             Section {
-                Button("Reset account", role: .destructive) { isConfirmingReset = true }
+                Button("portfolio_reset_button", role: .destructive) { isConfirmingReset = true }
                     .disabled(viewModel.isLoading(for: .reset))
                     // Anchored on the button so the popover points at it, not at the top of the list.
-                    .confirmationDialog("Reset account?", isPresented: $isConfirmingReset, titleVisibility: .visible) {
-                        Button("Reset", role: .destructive) { viewModel.reset() }
+                    .confirmationDialog("portfolio_reset_confirm_title", isPresented: $isConfirmingReset, titleVisibility: .visible) {
+                        Button("portfolio_reset_confirm_action", role: .destructive) { viewModel.reset() }
                     } message: {
-                        Text("All trades will be deleted. This cannot be undone.")
+                        Text("portfolio_reset_confirm_message")
                     }
             } footer: {
-                Text("Clears all trades and restores $10,000.")
+                Text("portfolio_reset_footer")
             }
         }
-        .navigationTitle("Portfolio")
+        .navigationTitle("portfolio_title")
         .onAppear { viewModel.load() }
         .task {
             while !Task.isCancelled {

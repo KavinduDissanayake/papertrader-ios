@@ -21,11 +21,11 @@ struct HistoryView: View {
         List(viewModel.trades) { TradeRow(trade: $0) }
         .overlay {
             if viewModel.trades.isEmpty, !viewModel.isLoading(for: .loadTrades) {
-                ContentUnavailableView("No trades yet", systemImage: "clock.arrow.circlepath",
-                                       description: Text("Your buys and sells will show here."))
+                ContentUnavailableView("history_empty_title", systemImage: "clock.arrow.circlepath",
+                                       description: Text("history_empty_message"))
             }
         }
-        .navigationTitle("History")
+        .navigationTitle("history_title")
         .onAppear { viewModel.load() }
     }
 }

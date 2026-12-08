@@ -19,7 +19,7 @@ struct TradeRow: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading) {
-                Text(trade.side == .buy ? "Buy" : "Sell")
+                Text(trade.side == .buy ? "history_side_buy" : "history_side_sell")
                     .foregroundStyle(trade.side == .buy ? Color.priceUp : Color.priceDown)
                     .font(.headline)
                 Text(trade.executedAt, format: .dateTime.day().month().hour().minute().second())

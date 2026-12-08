@@ -21,10 +21,10 @@ struct CandleTooltip: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
             Grid(alignment: .leading, horizontalSpacing: Spacing.sm, verticalSpacing: 2) {
-                row("O", candle.open)
-                row("H", candle.high)
-                row("L", candle.low)
-                row("C", candle.close)
+                row("candle_open_short", candle.open)
+                row("candle_high_short", candle.high)
+                row("candle_low_short", candle.low)
+                row("candle_close_short", candle.close)
             }
         }
         .foregroundStyle(.primary)
@@ -35,7 +35,7 @@ struct CandleTooltip: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func row(_ label: String, _ value: Decimal) -> some View {
+    private func row(_ label: LocalizedStringKey, _ value: Decimal) -> some View {
         GridRow {
             Text(label).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
             Text(formatter.usd(value)).font(.priceCaption)

@@ -45,16 +45,16 @@ public struct ConnectionStatusPill: View {
             .padding(.vertical, Spacing.xs)
             .background(tint.opacity(0.15), in: Capsule())
             .foregroundStyle(tint)
-            .accessibilityLabel("Connection \(title)")
+            .accessibilityLabel(String(localized: "connection_accessibility \(title)", bundle: .module))
     }
 
     private var title: String {
         switch status {
-        case .live:                      return "Live"
-        case .connecting:                return "Connecting"
-        case .reconnecting(let attempt): return "Reconnecting (\(attempt))"
-        case .stale:                     return "Price stale"
-        case .offline:                   return "Offline"
+        case .live:                      return String(localized: "connection_live", bundle: .module)
+        case .connecting:                return String(localized: "connection_connecting", bundle: .module)
+        case .reconnecting(let attempt): return String(localized: "connection_reconnecting \(attempt)", bundle: .module)
+        case .stale:                     return String(localized: "connection_stale", bundle: .module)
+        case .offline:                   return String(localized: "connection_offline", bundle: .module)
         }
     }
 

@@ -18,7 +18,8 @@ struct ProfitLossLabel: View {
         Text(usd.signedUSD(amount))
             .font(.priceBody)
             .foregroundStyle(amount >= 0 ? Color.priceUp : Color.priceDown)
-            .accessibilityLabel("Profit and loss \(amount >= 0 ? "up" : "down") \(usd.usd(abs(amount)))")
+            .accessibilityLabel(amount >= 0 ? "portfolio_pnl_up_accessibility \(usd.usd(abs(amount)))"
+                                             : "portfolio_pnl_down_accessibility \(usd.usd(abs(amount)))")
     }
 }
 

@@ -17,8 +17,8 @@ struct TradeButtonBar: View {
 
     var body: some View {
         HStack(spacing: Spacing.md) {
-            button(.buy, title: "Buy", tint: .priceUp)
-            button(.sell, title: "Sell", tint: .priceDown)
+            button(.buy, title: "trade_buy_button", tint: .priceUp)
+            button(.sell, title: "trade_sell_button", tint: .priceDown)
         }
         .disabled(!isEnabled)
         .padding(.horizontal, Spacing.md)
@@ -27,7 +27,7 @@ struct TradeButtonBar: View {
         .background(.bar)
     }
 
-    private func button(_ side: OrderSide, title: String, tint: Color) -> some View {
+    private func button(_ side: OrderSide, title: LocalizedStringKey, tint: Color) -> some View {
         Button { onTrade(side) } label: {
             Text(title).frame(maxWidth: .infinity, minHeight: 44)
         }
