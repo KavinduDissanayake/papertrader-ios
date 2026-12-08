@@ -20,7 +20,9 @@ public struct BinancePriceStream: PriceStreaming {
 
     public init(session: URLSession = .shared) {
         self.init(connector: URLSessionWebSocketConnector(session: session),
-                  backoff: { .seconds(min(1 << ($0 - 1), 30)) },   // 1, 2, 4 … capped at 30 s
+                  // 1, 2, 4 … capped at 30 s, plus up to 1 s of jitter so many clients do not reconnect together.
+                  // The shift is capped too: `1 << 63` overflows and would remove the delay.
+                  backoff: { .seconds(Double(min(1 << min($0 - 1, 5), 30)) + .random(in: 0...1)) },
                   now: Date.init,
                   reachability: NWPathReachability())
     }
