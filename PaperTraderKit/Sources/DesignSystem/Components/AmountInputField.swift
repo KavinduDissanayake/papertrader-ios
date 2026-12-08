@@ -1,0 +1,60 @@
+//
+//  AmountInputField.swift
+//  DesignSystem
+//
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
+//  Large numeric field for an order amount, with its unit and an inline
+//  error under it (e.g. "Insufficient USD balance.").
+//
+
+import SwiftUI
+
+public struct AmountInputField: View {
+
+    @Binding private var text: String
+    private let unit: String
+    private let error: String?
+
+    public init(text: Binding<String>, unit: String, error: String? = nil) {
+        _text = text
+        self.unit = unit
+        self.error = error
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                TextField("0", text: $text)
+                    .keyboardType(.decimalPad)
+                    .font(.priceHero)
+                    .minimumScaleFactor(0.5)
+                    .accessibilityLabel("Amount in \(unit)")
+                Text(unit)
+                    .font(.priceBody)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(Spacing.md)
+            .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.control))
+            .overlay {
+                RoundedRectangle(cornerRadius: Radius.control)
+                    .stroke(error == nil ? Color.clear : Color.priceDown, lineWidth: 1)
+            }
+
+            if let error {
+                Text(error)
+                    .font(.footnote)
+                    .foregroundStyle(Color.priceDown)
+                    .accessibilityLabel("Error: \(error)")
+            }
+        }
+    }
+}
+
+#Preview("Empty and with error") {
+    VStack(spacing: Spacing.lg) {
+        AmountInputField(text: .constant(""), unit: "USD")
+        AmountInputField(text: .constant("12000"), unit: "USD", error: "Insufficient USD balance.")
+    }
+    .padding()
+}
