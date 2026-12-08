@@ -53,6 +53,22 @@ struct PersistenceActorTests {
         #expect(try await reopened.wallet() == saved.walletAfter)
     }
 
+    @Test("resetting an in-memory store never touches an open on-disk store")
+    func inMemoryIsIsolated() async throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let onDisk = try PersistenceActor.make(storeURL: dir.appending(path: "store.sqlite"))
+        let saved = trade(.buy, at: 1, wallet: Wallet(usd: 9000, btc: Decimal(string: "0.01026562")!))
+        try await onDisk.record(saved)
+
+        let scratch = try PersistenceActor.make(inMemory: true)
+        try await scratch.record(trade(.sell, at: 2, wallet: .initial))
+        try await scratch.reset()
+
+        #expect(try await onDisk.trades() == [saved])
+    }
+
     @Test("reset clears trades and restores the initial wallet")
     func reset() async throws {
         let store = try PersistenceActor.make(inMemory: true)

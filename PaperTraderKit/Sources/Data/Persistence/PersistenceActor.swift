@@ -12,6 +12,7 @@
 
 import Foundation
 import SwiftData
+import WidgetKit
 import Domain
 
 @Model
@@ -55,8 +56,15 @@ public actor PersistenceActor: WalletRepository, TradeLedgerReading, TradeRecord
 
     /// On-disk store for the app; pass `inMemory: true` for previews, or `storeURL` to pick the file (tests).
     public static func make(inMemory: Bool = false, storeURL: URL? = nil) throws -> PersistenceActor {
-        let config = storeURL.map { ModelConfiguration(url: $0) }
-            ?? ModelConfiguration(isStoredInMemoryOnly: inMemory)
+        // SwiftData shares a store between configurations with the same name in one process, so an in-memory
+        // store named "default" could write to (and reset) the app's on-disk ledger: give each one its own name.
+        let config = if let storeURL {
+            ModelConfiguration(url: storeURL)
+        } else if inMemory {
+            ModelConfiguration(UUID().uuidString, isStoredInMemoryOnly: true)
+        } else {
+            ModelConfiguration()
+        }
         return PersistenceActor(modelContainer: try ModelContainer(for: TradeRecord.self, configurations: config))
     }
 
@@ -69,6 +77,7 @@ public actor PersistenceActor: WalletRepository, TradeLedgerReading, TradeRecord
     public func record(_ trade: Trade) throws {
         modelContext.insert(TradeRecord(trade))
         try modelContext.save()
+        reloadWidgets()
     }
 
     public func wallet() throws -> Wallet {
@@ -80,5 +89,11 @@ public actor PersistenceActor: WalletRepository, TradeLedgerReading, TradeRecord
     public func reset() throws {
         try modelContext.delete(model: TradeRecord.self)
         try modelContext.save()
+        reloadWidgets()
+    }
+
+    /// The widget reads this ledger: redraw it whenever the wallet changes, whoever made the change.
+    private func reloadWidgets() {
+        WidgetCenter.shared.reloadAllTimelines()
     }
 }
