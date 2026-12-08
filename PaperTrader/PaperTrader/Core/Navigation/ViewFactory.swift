@@ -31,7 +31,8 @@ struct ViewFactory {
                                wallet: container.ledger, orders: container.placeOrder)
             }
         case .portfolio:
-            PortfolioView(viewModel: PortfolioViewModel(wallet: container.ledger, market: container.marketStore))
+            PortfolioView(viewModel: PortfolioViewModel(wallet: container.ledger, market: container.marketStore,
+                                                        liveActivity: PositionLiveActivity()))
         case .history:
             HistoryView(viewModel: HistoryViewModel(ledger: container.ledger))
         }

@@ -217,6 +217,54 @@
         }
       }
     },
+    "portfolio_live_activity_failed": {
+      "comment": "Footer under the Lock Screen switch after starting the Live Activity failed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not start the Live Activity. Please try again."
+          }
+        }
+      }
+    },
+    "portfolio_live_activity_footer": {
+      "comment": "Footer under the Lock Screen switch explaining what it does.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows the BTC price and your position value on the Lock Screen and in the Dynamic Island while PaperTrader is open."
+          }
+        }
+      }
+    },
+    "portfolio_live_activity_toggle": {
+      "comment": "Switch that starts or ends the Live Activity with the BTC price and position value.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show on Lock Screen"
+          }
+        }
+      }
+    },
+    "portfolio_live_activity_unavailable": {
+      "comment": "Footer under the Lock Screen switch when the user has disabled Live Activities for the app.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Activities are turned off for PaperTrader. Turn them on in Settings to use this."
+          }
+        }
+      }
+    },
     "portfolio_pnl_down_accessibility %@": {
       "comment": "VoiceOver label for a loss. %@ = formatted USD amount.",
       "extractionState": "manual",

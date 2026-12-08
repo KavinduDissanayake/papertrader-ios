@@ -30,6 +30,10 @@ struct PortfolioView: View {
                 }
             }
             BalancesSection(wallet: viewModel.wallet, price: viewModel.price)
+            LiveActivitySection(isOn: $viewModel.isLiveActivityOn,
+                                isAvailable: viewModel.isLiveActivityAvailable,
+                                isReady: viewModel.wallet != nil,
+                                hasFailed: viewModel.error(for: .startLiveActivity) != nil)
             Section {
                 Button("portfolio_reset_button", role: .destructive) { isConfirmingReset = true }
                     .disabled(viewModel.isLoading(for: .reset))

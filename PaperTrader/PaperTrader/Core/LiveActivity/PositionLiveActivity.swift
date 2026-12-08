@@ -1,0 +1,44 @@
+//
+//  PositionLiveActivity.swift
+//  PaperTrader
+//
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
+//  ActivityKit implementation: BTC price and position value on the Lock
+//  Screen and in the Dynamic Island. The widget extension draws it.
+//
+
+import ActivityKit
+import Foundation
+import Domain
+import DesignSystem
+
+@MainActor
+final class PositionLiveActivity: LiveActivityControlling {
+
+    /// The app only updates while it runs; after this long without an update the system draws the content as stale.
+    private let staleAfter: TimeInterval = 60
+    /// Picks up an activity that survived an app relaunch, so the toggle and updates keep working.
+    private var activity = Activity<PositionActivityAttributes>.activities.first
+
+    var isAvailable: Bool { ActivityAuthorizationInfo().areActivitiesEnabled }
+    var isActive: Bool { activity != nil }
+
+    func start(_ snapshot: PortfolioSnapshot) async throws {
+        guard activity == nil else { return }
+        activity = try Activity.request(attributes: PositionActivityAttributes(), content: content(snapshot))
+    }
+
+    func update(_ snapshot: PortfolioSnapshot) async {
+        await activity?.update(content(snapshot))
+    }
+
+    func end() async {
+        await activity?.end(nil, dismissalPolicy: .immediate)
+        activity = nil
+    }
+
+    private func content(_ snapshot: PortfolioSnapshot) -> ActivityContent<PortfolioSnapshot> {
+        ActivityContent(state: snapshot, staleDate: Date.now.addingTimeInterval(staleAfter))
+    }
+}
