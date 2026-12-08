@@ -64,13 +64,38 @@ struct TradeViewModelTests {
 
     @Test("a refused order shows its message")
     func confirmFails() async {
-        let vm = await makeViewModel(orders: FakeOrders(error: .insufficientUSD(required: 5000, available: 1000)))
-        vm.amountText = "5000"
+        // Within the balance on screen, refused at execution (the wallet changed underneath).
+        let vm = await makeViewModel(orders: FakeOrders(error: .insufficientUSD(required: 100, available: 50)))
+        vm.amountText = "100"
         vm.confirm()
         await waitUntil { vm.errorMessage != nil }
 
         #expect(vm.errorMessage == "Insufficient USD balance.")
         #expect(vm.executedTrade == nil)
+    }
+
+    @Test("more than the balance disables the button and says why, before any tap")
+    func overBalanceIsBlockedUpFront() async {
+        let orders = FakeOrders()
+        let vm = await makeViewModel(orders: orders)
+        vm.amountText = "5000"   // wallet holds $1,000
+
+        #expect(!vm.canConfirm)
+        #expect(vm.errorMessage == "Insufficient USD balance.")
+        vm.confirm()
+        #expect(await orders.received.isEmpty)
+    }
+
+    @Test("a double tap places one order")
+    func doubleTapPlacesOneOrder() async {
+        let orders = FakeOrders()
+        let vm = await makeViewModel(orders: orders)
+        vm.amountText = "100"
+        vm.confirm()
+        vm.confirm()
+        await waitUntil { vm.executedTrade != nil }
+
+        #expect(await orders.received.count == 1)
     }
 
     private func waitUntil(_ condition: @MainActor () -> Bool) async {

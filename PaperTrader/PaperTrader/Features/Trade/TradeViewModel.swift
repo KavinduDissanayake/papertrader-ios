@@ -63,11 +63,21 @@ final class TradeViewModel: BaseViewModel<TradeActionId> {
     }
 
     var canConfirm: Bool {
-        amount != nil && price != nil && wallet != nil && !isLoading(for: .execute)
+        amount != nil && price != nil && wallet != nil && balanceError == nil && !isLoading(for: .execute)
+    }
+
+    /// More than the wallet holds. Known before the tap, so the button is disabled and the reason is
+    /// shown inline; the use case still checks again against the price at execution.
+    private var balanceError: TradingError? {
+        guard let amount, let wallet, let estimate else { return nil }
+        let spendsUSD = side == .buy
+        let spend = (unit == .usd) == spendsUSD ? amount : estimate   // the amount in the currency being spent
+        if spendsUSD { return spend > wallet.usd ? .insufficientUSD(required: spend, available: wallet.usd) : nil }
+        return spend > wallet.btc ? .insufficientBTC(required: spend, available: wallet.btc) : nil
     }
 
     var errorMessage: String? {
-        guard let error = error(for: .execute) ?? error(for: .loadWallet) else { return nil }
+        guard let error = error(for: .execute) ?? error(for: .loadWallet) ?? balanceError else { return nil }
         return (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
     }
 
@@ -89,7 +99,8 @@ final class TradeViewModel: BaseViewModel<TradeActionId> {
     }
 
     func confirm() {
-        guard let amount else { return }
+        // A second tap before the button redraws as disabled must not place a second order.
+        guard canConfirm, let amount else { return }
         let order = MarketOrder(side: side, amount: unit == .usd ? .usd(amount) : .btc(amount))
         let actions = self.actions
         dispatch(.execute,
