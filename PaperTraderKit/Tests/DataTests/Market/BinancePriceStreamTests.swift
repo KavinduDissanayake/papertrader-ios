@@ -50,7 +50,8 @@ struct BinancePriceStreamTests {
     @Test("emits connection states and reconnects after a drop")
     func reconnects() async {
         let connector = MockWebSocketConnector([[Self.trade], [Self.kline]])
-        let stream = BinancePriceStream(connector: connector, backoff: { _ in .zero }, now: { .now })
+        let stream = BinancePriceStream(connector: connector, backoff: { _ in .zero }, now: { .now },
+                                        reachability: MockReachability(online: true))
 
         var states: [ConnectionState] = []
         var dataEvents = 0
@@ -62,5 +63,22 @@ struct BinancePriceStreamTests {
         #expect(states == [.connecting, .connected, .reconnecting(attempt: 1), .connected])
         #expect(connector.connectedURLs.first?.absoluteString
                 == "wss://stream.binance.com:9443/stream?streams=btcusdt@trade/btcusdt@kline_1m")
+    }
+
+    @Test("reports offline and connects as soon as the network returns")
+    func offlineThenOnline() async {
+        let reachability = MockReachability(online: false)
+        let stream = BinancePriceStream(connector: MockWebSocketConnector([[Self.trade]]),
+                                        backoff: { _ in .seconds(3600) }, now: { .now },
+                                        reachability: reachability)
+
+        var states: [ConnectionState] = []
+        for await event in stream.events(interval: .oneMinute) {
+            guard case .connection(let state) = event else { break }
+            states.append(state)
+            if state == .offline { reachability.goOnline() }
+        }
+
+        #expect(states == [.offline, .connecting, .connected])
     }
 }

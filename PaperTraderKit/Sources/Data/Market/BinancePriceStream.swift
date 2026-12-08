@@ -16,28 +16,36 @@ public struct BinancePriceStream: PriceStreaming {
     private let connector: any WebSocketConnecting
     private let backoff: @Sendable (_ attempt: Int) -> Duration
     private let now: @Sendable () -> Date
+    private let reachability: any NetworkReachability
 
     public init(session: URLSession = .shared) {
         self.init(connector: URLSessionWebSocketConnector(session: session),
                   backoff: { .seconds(min(1 << ($0 - 1), 30)) },   // 1, 2, 4 … capped at 30 s
-                  now: Date.init)
+                  now: Date.init,
+                  reachability: NWPathReachability())
     }
 
     init(connector: any WebSocketConnecting,
          backoff: @escaping @Sendable (Int) -> Duration,
-         now: @escaping @Sendable () -> Date) {
+         now: @escaping @Sendable () -> Date,
+         reachability: any NetworkReachability) {
         self.connector = connector
         self.backoff = backoff
         self.now = now
+        self.reachability = reachability
     }
 
-    // shortcut: no NWPathMonitor, so `.offline` is never emitted; drops show as `.reconnecting`. Add it when the UI needs an offline banner.
     public func events(interval: CandleInterval) -> AsyncStream<MarketEvent> {
         let url = BinanceConfig.streamURL(interval: interval)
         return AsyncStream { continuation in
-            let task = Task { [connector, backoff, now] in
+            let task = Task { [connector, backoff, now, reachability] in
                 var attempt = 0
                 while !Task.isCancelled {
+                    if !reachability.isOnline {
+                        continuation.yield(.connection(.offline))
+                        await reachability.waitUntilOnline()   // reconnect the moment the path returns
+                        if Task.isCancelled { break }
+                    }
                     continuation.yield(.connection(attempt == 0 ? .connecting : .reconnecting(attempt: attempt)))
                     let socket = connector.connect(to: url)
                     do {
@@ -60,7 +68,8 @@ public struct BinancePriceStream: PriceStreaming {
                     socket.cancel()
                     if Task.isCancelled { break }
                     attempt += 1
-                    try? await Task.sleep(for: backoff(attempt))
+                    // Offline: skip the backoff; the check above waits for the network instead.
+                    if reachability.isOnline { try? await Task.sleep(for: backoff(attempt)) }
                 }
                 continuation.yield(.connection(.disconnected))
                 continuation.finish()
