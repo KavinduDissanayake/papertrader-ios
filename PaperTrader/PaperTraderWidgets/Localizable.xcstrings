@@ -1,0 +1,138 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "widget_minimal_down_accessibility": {
+      "comment": "VoiceOver label of the smallest Dynamic Island view when the account is below its starting balance.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitcoin position, at a loss"
+          }
+        }
+      }
+    },
+    "widget_minimal_up_accessibility": {
+      "comment": "VoiceOver label of the smallest Dynamic Island view when the account is at or above its starting balance.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitcoin position, in profit"
+          }
+        }
+      }
+    },
+    "widget_pair": {
+      "comment": "Caption above the live price: the traded pair.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BTC / USD"
+          }
+        }
+      }
+    },
+    "widget_pnl_down_accessibility %@": {
+      "comment": "VoiceOver label for a loss. %@ = formatted USD amount.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profit and loss down %@"
+          }
+        }
+      }
+    },
+    "widget_pnl_up_accessibility %@": {
+      "comment": "VoiceOver label for a gain. %@ = formatted USD amount.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profit and loss up %@"
+          }
+        }
+      }
+    },
+    "widget_pnl_value %@ %@": {
+      "comment": "Profit and loss line. %1$@ = signed USD change, %2$@ = signed percent of the starting balance.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "widget_portfolio_description": {
+      "comment": "Description of the widget in the widget gallery.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total value, profit and loss, and the BTC price."
+          }
+        }
+      }
+    },
+    "widget_portfolio_name": {
+      "comment": "Name of the widget in the widget gallery.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portfolio"
+          }
+        }
+      }
+    },
+    "widget_position": {
+      "comment": "Caption above the USD value of the bitcoin the user holds.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position"
+          }
+        }
+      }
+    },
+    "widget_price_stale": {
+      "comment": "Small caption shown when the price has not been updated for a while.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Price stale"
+          }
+        }
+      }
+    },
+    "widget_total_value": {
+      "comment": "Caption above the wallet value in USD at the latest price.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total value"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
