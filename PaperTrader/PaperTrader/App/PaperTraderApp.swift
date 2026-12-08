@@ -18,7 +18,8 @@ struct PaperTraderApp: App {
     /// Covers the app with the animated continuation of the launch screen, once per launch.
     @State private var isSplashing = true
     @Environment(\.scenePhase) private var scenePhase
-    private let container = AppContainer()
+    /// UI tests pass `-uiTesting` to start from a fresh in-memory wallet instead of the device's ledger.
+    private let container = AppContainer(inMemory: ProcessInfo.processInfo.arguments.contains("-uiTesting"))
 
     init() {
         // Custom fonts live in the DesignSystem package, so they are registered

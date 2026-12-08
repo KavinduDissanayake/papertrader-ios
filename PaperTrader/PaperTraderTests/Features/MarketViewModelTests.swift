@@ -7,6 +7,7 @@
 
 import Foundation
 import Testing
+import XCTest
 import Domain
 @testable import PaperTrader
 
@@ -151,4 +152,40 @@ private extension MarketViewModel {
 private extension CandleCache {
     /// Reads nothing and drops writes, so tests never see a chart cached by a simulator run.
     static let noCache = CandleCache(directory: URL(filePath: "/nonexistent"))
+}
+
+/// Volatility stress: 10,000 live events through the view model. XCTest because Swift Testing has no `measure`.
+@MainActor
+final class MarketViewModelPerformanceTests: XCTestCase {
+
+    func testTenThousandLiveEvents() {
+        let lastPrice: Decimal = 10_001
+        var events: [MarketEvent] = (1...10_000).map { index in
+            guard index.isMultiple(of: 10) else {
+                return .price(PriceTick(price: Decimal(index), tradeTime: .now, receivedAt: .now))
+            }
+            let open = Date(timeIntervalSince1970: TimeInterval(index / 100 * 60))   // 101 candles, updated in place
+            return .candle(Candle(openTime: open, closeTime: open.addingTimeInterval(59), open: 1, high: 2,
+                                  low: 1, close: Decimal(index), volume: 1, isClosed: false))
+        }
+        events.append(.price(PriceTick(price: lastPrice, tradeTime: .now, receivedAt: .now)))
+        let feed = events
+
+        measure(metrics: [XCTClockMetric(), XCTMemoryMetric()]) {
+            let viewModel = MarketViewModel(candles: FakeCandles([]), events: { _ in
+                AsyncStream { continuation in
+                    feed.forEach { continuation.yield($0) }
+                    continuation.finish()
+                }
+            }, cache: .noCache)
+            let done = expectation(description: "all events applied")
+            viewModel.start()
+            Task {
+                while viewModel.lastTick?.price != lastPrice { await Task.yield() }
+                done.fulfill()
+            }
+            wait(for: [done], timeout: 10)
+            XCTAssertEqual(viewModel.candles.count, 101)
+        }
+    }
 }
