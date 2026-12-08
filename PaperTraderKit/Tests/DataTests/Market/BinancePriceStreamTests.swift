@@ -66,6 +66,23 @@ struct BinancePriceStreamTests {
                 == "wss://stream.binance.com:9443/stream?streams=btcusdt@trade/btcusdt@kline_1m")
     }
 
+    @Test("reconnects at once when the server announces a shutdown")
+    func serverShutdown() async {
+        let shutdown = #"{"e":"serverShutdown","E":1733650000000}"#
+        let stream = BinancePriceStream(connector: MockWebSocketConnector([[Self.trade, shutdown], [Self.kline]]),
+                                        backoff: { _ in .seconds(3600) }, now: { .now },
+                                        reachability: MockReachability(online: true))
+
+        var states: [ConnectionState] = []
+        var dataEvents = 0
+        for await event in stream.events(interval: .oneMinute) {
+            if case .connection(let state) = event { states.append(state) } else { dataEvents += 1 }
+            if dataEvents == 2 { break }
+        }
+
+        #expect(states == [.connecting, .connected, .connecting, .connected])
+    }
+
     @Test("reports offline and connects as soon as the network returns")
     func offlineThenOnline() async {
         let reachability = MockReachability(online: false)

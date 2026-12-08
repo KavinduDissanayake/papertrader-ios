@@ -35,6 +35,7 @@ public struct BinancePriceStream: PriceStreaming {
         self.reachability = reachability
     }
 
+    // swiftlint:disable:next cyclomatic_complexity - one reconnect loop reads better in one place than split
     public func events(interval: CandleInterval) -> AsyncStream<MarketEvent> {
         let url = BinanceConfig.streamURL(interval: interval)
         return AsyncStream { continuation in
@@ -48,6 +49,7 @@ public struct BinancePriceStream: PriceStreaming {
                     }
                     continuation.yield(.connection(attempt == 0 ? .connecting : .reconnecting(attempt: attempt)))
                     let socket = connector.connect(to: url)
+                    var isShuttingDown = false
                     do {
                         var isConnected = false
                         while !Task.isCancelled {
@@ -58,6 +60,8 @@ public struct BinancePriceStream: PriceStreaming {
                                 attempt = 0
                                 continuation.yield(.connection(.connected))
                             }
+                            // Binance warns before maintenance and its 24 h cut-off; reconnect now, without backoff.
+                            if text.contains(#""e":"serverShutdown""#) { isShuttingDown = true; break }
                             if let event = StreamEventDTO.event(from: text, receivedAt: now()) {
                                 continuation.yield(event)
                             }
@@ -67,6 +71,7 @@ public struct BinancePriceStream: PriceStreaming {
                     }
                     socket.cancel()
                     if Task.isCancelled { break }
+                    if isShuttingDown { continue }
                     attempt += 1
                     // Offline: skip the backoff; the check above waits for the network instead.
                     if reachability.isOnline { try? await Task.sleep(for: backoff(attempt)) }
