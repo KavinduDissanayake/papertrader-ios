@@ -8,6 +8,7 @@
 
 import Foundation
 
+/// Brief: a chronological ledger of past trades is persisted on device.
 /// One completed market order.
 public struct Trade: Equatable, Sendable, Identifiable {
 

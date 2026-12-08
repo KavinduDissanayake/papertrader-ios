@@ -13,6 +13,8 @@
 
 import Foundation
 
+/// Brief: trading is simulated completely offline — deduct from one wallet,
+/// add to the other, no network request.
 /// Executes simulated market orders against a wallet.
 public struct TradingEngine: Sendable {
 

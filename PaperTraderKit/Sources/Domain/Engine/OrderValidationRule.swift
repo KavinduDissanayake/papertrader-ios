@@ -44,6 +44,8 @@ public struct PositiveAmountRule: OrderValidationRule {
     }
 }
 
+/// Our own production guard (not in the brief): the brief leaves edge cases
+/// like network loss to us; trading on a stale price would break "exact live price".
 /// Refuses to trade without a live price, or on a price older than `maxAge`.
 ///
 /// This is the most important production guard in the app: after a silent

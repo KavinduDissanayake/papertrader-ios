@@ -7,6 +7,7 @@
 
 import Foundation
 
+/// Brief: orders must use the exact live WebSocket price at tap time.
 /// One price update from the real-time trade stream.
 ///
 /// `receivedAt` is the device clock time when the tick arrived. The staleness

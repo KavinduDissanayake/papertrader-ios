@@ -8,6 +8,8 @@
 
 import Foundation
 
+/// Brief: tapping Buy or Sell executes a market order locally at the live
+/// WebSocket price. (Entering the amount in USD *or* BTC is our own UX choice.)
 /// A request to execute a market order at the current live price.
 public struct MarketOrder: Equatable, Sendable {
 

@@ -12,6 +12,7 @@ import Foundation
 /// Dual-currency paper wallet.
 public struct Wallet: Equatable, Sendable {
 
+    /// Brief: every user starts with a mock balance of $10,000 USD and 0 BTC.
     /// Starting balance given to every new account.
     public static let initialUSD: Decimal = 10_000
     public static let initialBTC: Decimal = 0
