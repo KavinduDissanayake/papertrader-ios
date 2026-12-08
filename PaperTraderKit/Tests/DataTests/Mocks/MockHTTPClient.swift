@@ -25,10 +25,12 @@ final class MockHTTPClient: HTTPClient, @unchecked Sendable {
     init(_ script: [Scripted]) { self.queue = script }
 
     func data(for request: URLRequest) async throws -> (Data, HTTPURLResponse) {
-        lock.lock(); defer { lock.unlock() }
-        requestedURLs.append(request.url!)
-        guard !queue.isEmpty else { throw HTTPError.transport("no scripted response") }
-        switch queue.removeFirst() {
+        let next: Scripted? = lock.withLock {
+            requestedURLs.append(request.url!)
+            return queue.isEmpty ? nil : queue.removeFirst()
+        }
+        guard let next else { throw HTTPError.transport("no scripted response") }
+        switch next {
         case .success(let data, let status):
             let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!
             return (data, response)
