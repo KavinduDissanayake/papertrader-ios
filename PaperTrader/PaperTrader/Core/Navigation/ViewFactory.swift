@@ -26,7 +26,10 @@ struct ViewFactory {
         case .market:
             // MarketView keeps the first ViewModel in @State, so re-renders don't reopen the feed.
             MarketView(viewModel: MarketViewModel(candles: container.candles,
-                                                  events: container.marketEvents(interval:)))
+                                                  events: container.marketEvents(interval:))) { side, livePrice in
+                TradeViewModel(side: side, livePrice: livePrice,
+                               wallet: container.ledger, orders: container.placeOrder)
+            }
         case .portfolio, .history:
             ContentUnavailableView(tab.title, systemImage: tab.systemImage,
                                    description: Text("Coming soon"))

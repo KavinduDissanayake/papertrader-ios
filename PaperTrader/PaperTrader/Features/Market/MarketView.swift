@@ -16,11 +16,16 @@ import DesignSystem
 struct MarketView: View {
 
     @State private var viewModel: MarketViewModel
+    @State private var tradeSide: OrderSide?
     /// Same threshold as `FreshPriceRule`: older than this, the pill says "Price stale".
     private let staleAfter: TimeInterval = 5
+    /// Builds the sheet's ViewModel; the market screen supplies its own live price.
+    private let makeTrade: (OrderSide, @escaping @MainActor () -> Decimal?) -> TradeViewModel
 
-    init(viewModel: MarketViewModel) {
+    init(viewModel: MarketViewModel,
+         makeTrade: @escaping (OrderSide, @escaping @MainActor () -> Decimal?) -> TradeViewModel) {
         _viewModel = State(initialValue: viewModel)
+        self.makeTrade = makeTrade
     }
 
     var body: some View {
@@ -39,8 +44,37 @@ struct MarketView: View {
             }
             .padding(Spacing.md)
         }
+        .safeAreaInset(edge: .bottom) { tradeButtons }
         .navigationTitle("BTC / USD")
         .task { if viewModel.candles.isEmpty { viewModel.start() } }
+        .sheet(item: $tradeSide) { side in
+            TradeSheet(viewModel: makeTrade(side) { [viewModel] in viewModel.lastTick?.price })
+                .presentationDetents([.large])
+        }
+    }
+
+    /// Disabled unless the feed is live and the price is fresh, so the user
+    /// never opens an order that `FreshPriceRule` would refuse.
+    private var tradeButtons: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let canTrade = viewModel.connection == .connected && !isStale(at: context.date)
+            HStack(spacing: Spacing.md) {
+                tradeButton(.buy, title: "Buy", tint: .priceUp)
+                tradeButton(.sell, title: "Sell", tint: .priceDown)
+            }
+            .disabled(!canTrade)
+            .padding(.horizontal, Spacing.md)
+            .padding(.vertical, Spacing.sm)
+            .background(.bar)
+        }
+    }
+
+    private func tradeButton(_ side: OrderSide, title: String, tint: Color) -> some View {
+        Button { tradeSide = side } label: {
+            Text(title).frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(tint)
     }
 
     private var header: some View {
@@ -166,7 +200,15 @@ private extension Decimal {
     let container = AppContainer.preview
     NavigationStack {
         MarketView(viewModel: MarketViewModel(candles: container.candles,
-                                              events: container.marketEvents(interval:)))
+                                              events: container.marketEvents(interval:)),
+                   makeTrade: { side, livePrice in
+                       TradeViewModel(side: side, livePrice: livePrice,
+                                      wallet: container.ledger, orders: container.placeOrder)
+                   })
     }
     .withPreviewDependencies()
+}
+
+extension OrderSide: @retroactive Identifiable {
+    public var id: String { rawValue }
 }
