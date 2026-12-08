@@ -16,7 +16,7 @@ import Testing
 @Suite("BaseViewModel")
 struct BaseViewModelTests {
 
-    enum TestAction: ActionIdType { case load, stream }
+    nonisolated enum TestAction: ActionIdType { case load, stream }
 
     /// Minimal subclass that records hook calls.
     final class TestViewModel: BaseViewModel<TestAction> {

@@ -1,0 +1,87 @@
+//
+//  MarketViewModel.swift
+//  PaperTrader
+//
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
+//  Market tab: candle history from REST, then live price, the forming
+//  candle and the connection state from the WebSocket feed.
+//
+
+import Foundation
+import Observation
+import Domain
+
+nonisolated enum MarketActionId: ActionIdType {
+    case loadCandles
+    case streamMarket
+}
+
+@MainActor
+@Observable
+final class MarketViewModel: BaseViewModel<MarketActionId> {
+
+    enum Direction: Equatable { case up, down, flat }
+
+    private(set) var candles: [Candle] = []
+    private(set) var lastTick: PriceTick?
+    private(set) var direction: Direction = .flat
+    private(set) var connection: ConnectionState = .connecting
+
+    var interval: CandleInterval = .oneMinute {
+        didSet { if interval != oldValue { start() } }
+    }
+
+    /// Live price, or the last candle close before the first tick arrives.
+    var displayPrice: Decimal? { lastTick?.price ?? candles.last?.close }
+
+    @ObservationIgnored private let candleProvider: any CandleProviding
+    @ObservationIgnored private let events: @Sendable (CandleInterval) -> AsyncStream<MarketEvent>
+    @ObservationIgnored private let maxCandles = 500
+
+    init(candles: any CandleProviding,
+         events: @escaping @Sendable (CandleInterval) -> AsyncStream<MarketEvent>) {
+        self.candleProvider = candles
+        self.events = events
+        super.init()
+    }
+
+    /// Loads history and opens the live feed for the current interval.
+    func start() {
+        let interval = self.interval, provider = candleProvider, events = self.events, limit = maxCandles
+        candles = []
+        dispatch(.loadCandles,
+                 work: { try await provider.candles(interval: interval, limit: limit) },
+                 onSuccess: { [weak self] loaded in self?.merge(loaded) })
+        // shortcut: every tick re-renders; add a ~150 ms throttle if the price label stutters in volatile markets.
+        bind(.streamMarket,
+             stream: { events(interval) },
+             onElement: { [weak self] in self?.handle($0) },
+             onFinish: { [weak self] in self?.connection = .disconnected })
+    }
+
+    func retry() { start() }
+
+    private func handle(_ event: MarketEvent) {
+        switch event {
+        case .price(let tick):
+            if let old = lastTick?.price {
+                direction = tick.price > old ? .up : (tick.price < old ? .down : .flat)
+            }
+            lastTick = tick
+        case .candle(let candle):
+            merge([candle])
+        case .connection(let state):
+            connection = state
+        }
+    }
+
+    /// Upserts by open time so REST history and live candles never duplicate,
+    /// whichever arrives first.
+    func merge(_ incoming: [Candle]) {
+        guard !incoming.isEmpty else { return }
+        var byTime = Dictionary(candles.map { ($0.openTime, $0) }, uniquingKeysWith: { $1 })
+        for candle in incoming { byTime[candle.openTime] = candle }
+        candles = Array(byTime.values.sorted { $0.openTime < $1.openTime }.suffix(maxCandles))
+    }
+}

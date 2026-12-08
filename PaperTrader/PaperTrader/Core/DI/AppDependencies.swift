@@ -39,9 +39,9 @@ extension View {
 
 #if DEBUG
     /// Preview / test wiring with fakes — use in every `#Preview`.
-    func withPreviewDependencies(router: Router = Router()) -> some View {
+    @MainActor func withPreviewDependencies(router: Router? = nil) -> some View {
         FontRegistry.registerAll()   // previews don't run the App's init
-        return modifier(AppDependenciesModifier(container: .preview, router: router))
+        return modifier(AppDependenciesModifier(container: .preview, router: router ?? Router()))
     }
 #endif
 }
@@ -49,7 +49,7 @@ extension View {
 // MARK: - Environment plumbing
 
 private struct AppContainerKey: EnvironmentKey {
-    @MainActor static let defaultValue = AppContainer()
+    static let defaultValue = AppContainer(inMemory: true)   // only used if a view is shown without withAppDependencies()
 }
 
 extension EnvironmentValues {

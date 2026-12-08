@@ -12,19 +12,52 @@
 //
 //  It grows phase by phase: each new repository / use case is wired here.
 //
+//  Not @MainActor: every member is an actor or a Sendable value, and SwiftUI's
+//  EnvironmentKey needs to build a default container off the main actor.
+//
 
 import Foundation
 import Domain
+import Data
 
-@MainActor
-final class AppContainer {
+final class AppContainer: Sendable {
 
-    let tradingEngine = TradingEngine()
+    let candles: any CandleProviding
+    let marketStore: MarketStore
+    let ledger: PersistenceActor
+    let placeOrder: PlaceOrderUseCase
+    private let priceStream: any PriceStreaming
 
-    init() {}
+    init(inMemory: Bool = false) {
+        candles = BinanceCandleRepository(client: AlamofireHTTPClient())
+        priceStream = BinancePriceStream()
+        marketStore = MarketStore()
+        // shortcut: if the on-disk store cannot open, trades live in memory for this run only; add a user-facing error if this ever happens in the field.
+        // An in-memory SwiftData store failing means the framework itself is broken; nothing to recover to.
+        // swiftlint:disable:next force_try
+        ledger = (try? PersistenceActor.make(inMemory: inMemory)) ?? (try! PersistenceActor.make(inMemory: true))
+        placeOrder = PlaceOrderUseCase(ledger: ledger, market: marketStore)
+    }
+
+    /// Live market feed. Every event also updates `marketStore`, so an order
+    /// placed from any screen uses the same latest price the user sees.
+    func marketEvents(interval: CandleInterval) -> AsyncStream<MarketEvent> {
+        let source = priceStream.events(interval: interval)
+        let store = marketStore
+        return AsyncStream { continuation in
+            let task = Task {
+                for await event in source {
+                    await store.apply(event)
+                    continuation.yield(event)
+                }
+                continuation.finish()
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
 
 #if DEBUG
-    /// Container for SwiftUI previews and tests; never touches network or disk.
-    static let preview = AppContainer()
+    /// Container for SwiftUI previews and tests: trades are kept in memory only.
+    static let preview = AppContainer(inMemory: true)
 #endif
 }
