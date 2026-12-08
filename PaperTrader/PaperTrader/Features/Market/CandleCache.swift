@@ -12,7 +12,7 @@
 import Foundation
 import Domain
 
-struct CandleCache: Sendable {
+nonisolated struct CandleCache: Sendable {
 
     var directory: URL = .cachesDirectory
 

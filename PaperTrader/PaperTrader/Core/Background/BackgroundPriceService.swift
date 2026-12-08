@@ -74,11 +74,20 @@ final class BackgroundPriceService: BackgroundPriceRefreshing {
 // MARK: - System adapters
 
 struct BGTaskAppRefreshScheduler: AppRefreshScheduling {
+    private static let logger = Logger(subsystem: "com.kdmobileapps.PaperTrader", category: "BackgroundRefresh")
+
     func schedule(identifier: String, earliestBeginDate: Date) throws {
         let request = BGAppRefreshTaskRequest(identifier: identifier)
         request.earliestBeginDate = earliestBeginDate
         // Replaces any pending request with the same identifier, so calling it often is safe.
-        try BGTaskScheduler.shared.submit(request)
+        if #available(iOS 27, *) {
+            // iOS 27 reports some failures only through the callback; they are logged, as the next background entry retries.
+            BGTaskScheduler.shared.submitTaskRequest(request) { error in
+                if let error { Self.logger.error("Refresh not scheduled: \(error.localizedDescription, privacy: .public)") }
+            }
+        } else {
+            try BGTaskScheduler.shared.submit(request)
+        }
     }
 }
 
