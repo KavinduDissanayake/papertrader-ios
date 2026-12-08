@@ -177,4 +177,15 @@ struct TradingEngineTests {
         #expect(sell.walletAfter.usd <= Wallet.initialUSD)
         #expect(sell.walletAfter.btc == 0)
     }
+
+    @Test("percent chips size buys in USD and sells in BTC, rounded down", arguments: [
+        (Decimal(string: "0.25")!, OrderSide.buy, MarketOrder.Amount.usd(Decimal(string: "833.33")!)),
+        (Decimal(1), OrderSide.buy, MarketOrder.Amount.usd(Decimal(string: "3333.33")!)),
+        (Decimal(string: "0.5")!, OrderSide.sell, MarketOrder.Amount.btc(Decimal(string: "0.06172839")!)),
+        (Decimal(1), OrderSide.sell, MarketOrder.Amount.btc(Decimal(string: "0.12345678")!)),
+    ])
+    func percentAmount(fraction: Decimal, side: OrderSide, expected: MarketOrder.Amount) {
+        let wallet = Wallet(usd: Decimal(string: "3333.33")!, btc: Decimal(string: "0.12345678")!)
+        #expect(engine.amount(fraction: fraction, side: side, wallet: wallet) == expected)
+    }
 }

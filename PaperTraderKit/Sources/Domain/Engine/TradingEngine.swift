@@ -143,4 +143,13 @@ public struct TradingEngine: Sendable {
     public func maxSellBTC(wallet: Wallet) -> Decimal {
         wallet.btc.btcRounded
     }
+
+    /// Amount for the 25 / 50 / 75 % / Max chips. Buys are sized in USD and sells
+    /// in BTC, so "Max" spends or sells everything without leaving dust.
+    public func amount(fraction: Decimal, side: OrderSide, wallet: Wallet) -> MarketOrder.Amount {
+        switch side {
+        case .buy:  .usd((wallet.usd * fraction).usdRounded)
+        case .sell: .btc((wallet.btc * fraction).btcRounded)
+        }
+    }
 }

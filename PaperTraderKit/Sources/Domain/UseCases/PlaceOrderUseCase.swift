@@ -13,7 +13,7 @@
 
 import Foundation
 
-public actor PlaceOrderUseCase {
+public actor PlaceOrderUseCase: OrderPlacing {
 
     public typealias Ledger = WalletRepository & TradeRecording
 
