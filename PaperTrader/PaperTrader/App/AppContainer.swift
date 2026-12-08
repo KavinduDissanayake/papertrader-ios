@@ -32,10 +32,13 @@ final class AppContainer: Sendable {
         candles = BinanceCandleRepository(client: AlamofireHTTPClient())
         priceStream = BinancePriceStream()
         marketStore = MarketStore()
+        // The ledger lives in the App Group container so the widget extension can read it.
+        // Without the group (URL is nil) SwiftData falls back to its default location.
+        let storeURL = inMemory ? nil : PersistenceActor.sharedStoreURL
         // shortcut: if the on-disk store cannot open, trades live in memory for this run only; add a user-facing error if this ever happens in the field.
         // An in-memory SwiftData store failing means the framework itself is broken; nothing to recover to.
         // swiftlint:disable:next force_try
-        ledger = (try? PersistenceActor.make(inMemory: inMemory)) ?? (try! PersistenceActor.make(inMemory: true))
+        ledger = (try? PersistenceActor.make(inMemory: inMemory, storeURL: storeURL)) ?? (try! PersistenceActor.make(inMemory: true))
         placeOrder = PlaceOrderUseCase(ledger: ledger, market: marketStore)
     }
 
