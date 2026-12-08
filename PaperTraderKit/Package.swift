@@ -50,12 +50,13 @@ let package = Package(
         // MARK: - DesignSystem (SwiftUI components) → no dependency on Data
         .target(
             name: "DesignSystem",
+            dependencies: ["Domain"],     // value types only (ConnectionState, Candle) — never Data
             resources: [.process("Resources")],
             swiftSettings: [.enableUpcomingFeature("ApproachableConcurrency")]
         ),
         .testTarget(
             name: "DesignSystemTests",
-            dependencies: ["DesignSystem"]
+            dependencies: ["DesignSystem", "Domain"]
         ),
     ]
 )
