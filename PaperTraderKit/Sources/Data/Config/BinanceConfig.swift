@@ -7,6 +7,15 @@
 //  Single place for every Binance constant (hosts, paths, symbol, limits).
 //  Nothing else in the code base hard-codes a URL or a magic string.
 //
+//  Why no per-environment .xcconfig (Debug / Staging / Release)?
+//  - Binance market data is public: no API keys or secrets to keep apart.
+//  - There is no real staging server; the testnet has unrealistic prices,
+//    so every build would point at the same hosts anyway.
+//  - A Swift package cannot read .xcconfig directly; values would have to
+//    be routed through the app's Info.plist for no behavioural difference.
+//  If a private backend or API keys are added later, the URLs below move to
+//  per-configuration .xcconfig files and are injected into this module.
+//
 
 import Foundation
 
