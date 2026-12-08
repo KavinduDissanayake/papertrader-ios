@@ -2,6 +2,8 @@
 //  Router.swift
 //  PaperTrader
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Design note — Router pattern
 //  -----------------------------
 //  Navigation state lives in ONE observable object instead of being scattered

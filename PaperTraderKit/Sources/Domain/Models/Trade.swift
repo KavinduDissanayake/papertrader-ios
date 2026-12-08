@@ -2,6 +2,8 @@
 //  Trade.swift
 //  Domain
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  An executed order, stored in the ledger. Immutable record of what
 //  happened: the exact price used, both amounts, and the balances after.
 //

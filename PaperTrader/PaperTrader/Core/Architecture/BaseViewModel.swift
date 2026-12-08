@@ -2,6 +2,8 @@
 //  BaseViewModel.swift
 //  PaperTrader
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Design note — Action-driven MVVM (unidirectional data flow)
 //  ------------------------------------------------------------
 //  Every async operation a screen performs is identified by an `ActionId`.

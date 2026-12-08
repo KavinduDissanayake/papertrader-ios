@@ -2,6 +2,8 @@
 //  CandleProviding.swift
 //  Domain
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Source of historical candles (REST). Implemented in Data by the Binance
 //  klines repository; replaced by a mock in tests and previews.
 //

@@ -2,6 +2,8 @@
 //  PriceTick.swift
 //  Domain
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  The latest traded price of BTC/USD as received from the live stream.
 //
 

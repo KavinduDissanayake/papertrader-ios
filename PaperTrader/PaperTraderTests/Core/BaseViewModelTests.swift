@@ -2,6 +2,8 @@
 //  BaseViewModelTests.swift
 //  PaperTraderTests
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Verifies the action lifecycle of BaseViewModel: loading flags, typed
 //  success, stored errors, cancellation, and stream binding.
 //

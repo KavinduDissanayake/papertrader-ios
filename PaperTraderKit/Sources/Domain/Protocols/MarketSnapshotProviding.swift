@@ -2,6 +2,8 @@
 //  MarketSnapshotProviding.swift
 //  Domain
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Point-in-time read of the latest price. The ExecuteMarketOrder use case
 //  uses this to grab the exact live price at the moment the user taps.
 //

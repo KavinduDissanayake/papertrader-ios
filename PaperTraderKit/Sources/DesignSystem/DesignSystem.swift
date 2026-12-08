@@ -2,6 +2,8 @@
 //  DesignSystem.swift
 //  DesignSystem
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Entry point of the DesignSystem module.
 //
 //  Rules for this module:

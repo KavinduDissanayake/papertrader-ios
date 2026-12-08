@@ -2,6 +2,8 @@
 //  ViewFactory.swift
 //  PaperTrader
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Maps a `Destination` to the concrete SwiftUI view. This is the only place
 //  that knows which view belongs to which destination, so views stay
 //  decoupled from each other (a screen never imports another screen).

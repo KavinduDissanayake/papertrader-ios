@@ -2,6 +2,8 @@
 //  TradingError.swift
 //  Domain
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Every reason an order can be rejected. Modelled as an enum so the UI can
 //  switch over it and show a precise inline message, and tests can assert
 //  the exact case instead of matching strings.

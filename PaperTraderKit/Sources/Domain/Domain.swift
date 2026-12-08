@@ -2,6 +2,8 @@
 //  Domain.swift
 //  Domain
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Entry point of the Domain module.
 //
 //  Rules for this module:

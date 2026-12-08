@@ -2,6 +2,8 @@
 //  Candle.swift
 //  Domain
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  One OHLCV candle. Prices use `Decimal` to avoid floating-point drift.
 //
 

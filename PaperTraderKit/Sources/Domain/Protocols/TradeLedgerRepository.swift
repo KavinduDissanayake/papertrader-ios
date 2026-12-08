@@ -2,6 +2,8 @@
 //  TradeLedgerRepository.swift
 //  Domain
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Read access to executed trades, newest first.
 //
 

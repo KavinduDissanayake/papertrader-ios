@@ -2,6 +2,8 @@
 //  CandleInterval.swift
 //  Domain
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Supported K-line (candlestick) intervals.
 //  The raw value matches the Binance `interval` query parameter exactly,
 //  so the Data layer can pass it straight through without a mapping table.

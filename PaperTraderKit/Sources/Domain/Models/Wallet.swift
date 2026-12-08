@@ -2,6 +2,8 @@
 //  Wallet.swift
 //  Domain
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  The user's two simulated balances. Immutable value type: the TradingEngine
 //  returns a *new* Wallet instead of mutating, which keeps execution pure and
 //  easy to test.

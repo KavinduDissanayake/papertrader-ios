@@ -2,6 +2,8 @@
 //  ActionIdType.swift
 //  PaperTrader
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Identifies one async action a ViewModel can perform (e.g. `.loadCandles`,
 //  `.executeBuy`). Each feature declares its own enum conforming to this
 //  protocol, which gives per-action loading and error state for free.

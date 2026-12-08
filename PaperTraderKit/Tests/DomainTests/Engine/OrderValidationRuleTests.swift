@@ -2,6 +2,8 @@
 //  OrderValidationRuleTests.swift
 //  DomainTests
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Each rule is tested in isolation, then the standard pipeline is tested
 //  for ordering (first failure wins). `now` is a fixed date so the stale
 //  price tests are deterministic.

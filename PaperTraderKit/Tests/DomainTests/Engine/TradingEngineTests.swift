@@ -2,6 +2,8 @@
 //  TradingEngineTests.swift
 //  DomainTests
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Pure unit tests for TradingEngine. No mocks are needed because the engine
 //  has no dependencies: wallet, price and time are all passed in.
 //

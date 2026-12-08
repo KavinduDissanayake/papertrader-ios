@@ -2,6 +2,8 @@
 //  OrderValidationRule.swift
 //  Domain
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Design note:
 //  Pre-trade checks are modelled as small, composable rules instead of one
 //  big `if` chain inside the use case. Adding a new policy (e.g. a daily

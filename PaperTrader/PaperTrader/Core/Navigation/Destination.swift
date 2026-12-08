@@ -2,6 +2,8 @@
 //  Destination.swift
 //  PaperTrader
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Every screen the app can push onto a navigation stack. A `Hashable` enum
 //  works directly with `NavigationStack(path:)`, so the whole stack is plain
 //  data: easy to test, log, restore or deep-link into.

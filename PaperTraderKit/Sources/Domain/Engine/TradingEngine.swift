@@ -2,6 +2,8 @@
 //  TradingEngine.swift
 //  Domain
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Pure, synchronous order math. No I/O, no clock, no network: everything it
 //  needs (wallet, price, time) is passed in, which makes it trivially testable
 //  and safe to call from any actor.

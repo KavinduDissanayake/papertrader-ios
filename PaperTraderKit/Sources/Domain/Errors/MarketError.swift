@@ -2,6 +2,8 @@
 //  MarketError.swift
 //  Domain
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Failures when loading or streaming market data. Kept free of URLError /
 //  HTTP details so Domain never depends on networking types; the Data layer
 //  maps transport errors into these cases.

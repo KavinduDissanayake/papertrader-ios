@@ -2,6 +2,8 @@
 //  PriceStreaming.swift
 //  Domain
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Live market feed (WebSocket). Emits a unified `MarketEvent` so the
 //  consumer gets price ticks, candle updates and connection state changes
 //  from one stream and never touches socket details.

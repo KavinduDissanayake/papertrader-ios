@@ -2,6 +2,8 @@
 //  MarketOrder.swift
 //  Domain
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  What the user asks for when tapping Buy or Sell. The amount can be
 //  expressed in either currency; the engine converts using the live price.
 //

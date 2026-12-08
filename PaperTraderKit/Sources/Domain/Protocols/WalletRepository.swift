@@ -2,6 +2,8 @@
 //  WalletRepository.swift
 //  Domain
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Persistent storage of the user's balances.
 //
 

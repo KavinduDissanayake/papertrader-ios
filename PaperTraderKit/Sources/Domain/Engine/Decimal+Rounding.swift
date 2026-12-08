@@ -2,6 +2,8 @@
 //  Decimal+Rounding.swift
 //  Domain
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Money-safe rounding helpers. Exchanges never round in the user's favour,
 //  so every conversion rounds DOWN (toward zero) to the asset's precision.
 //

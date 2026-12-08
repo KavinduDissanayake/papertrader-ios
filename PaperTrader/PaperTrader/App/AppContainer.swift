@@ -2,6 +2,8 @@
 //  AppContainer.swift
 //  PaperTrader
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Design note — Composition root
 //  -------------------------------
 //  The ONLY place in the app that creates concrete types. Everything else

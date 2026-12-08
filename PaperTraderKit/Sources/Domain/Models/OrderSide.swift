@@ -2,6 +2,8 @@
 //  OrderSide.swift
 //  Domain
 //
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
 //  Direction of a market order.
 //
 
