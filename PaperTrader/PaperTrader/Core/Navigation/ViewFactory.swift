@@ -1,0 +1,36 @@
+//
+//  ViewFactory.swift
+//  PaperTrader
+//
+//  Maps a `Destination` to the concrete SwiftUI view. This is the only place
+//  that knows which view belongs to which destination, so views stay
+//  decoupled from each other (a screen never imports another screen).
+//
+//  Later phases build ViewModels here from `AppContainer`, keeping
+//  dependency wiring out of the views.
+//
+
+import SwiftUI
+
+@MainActor
+struct ViewFactory {
+
+    let container: AppContainer
+
+    /// Root screen of a tab.
+    @ViewBuilder
+    func root(for tab: AppTab) -> some View {
+        ContentUnavailableView(tab.title, systemImage: tab.systemImage,
+                               description: Text("Coming soon"))
+            .navigationTitle(tab.title)
+    }
+
+    /// Screen pushed for a destination.
+    @ViewBuilder
+    func view(for destination: Destination) -> some View {
+        switch destination {
+        case .placeholder(let title):
+            Text(title).navigationTitle(title)
+        }
+    }
+}
