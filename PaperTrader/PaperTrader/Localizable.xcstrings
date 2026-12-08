@@ -133,6 +133,42 @@
         }
       }
     },
+    "market_change_down_accessibility %@": {
+      "comment": "VoiceOver label when the price fell over the visible chart range; the argument is a dollar amount.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Down %@ over the chart"
+          }
+        }
+      }
+    },
+    "market_change_up_accessibility %@": {
+      "comment": "VoiceOver label when the price rose over the visible chart range; the argument is a dollar amount.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up %@ over the chart"
+          }
+        }
+      }
+    },
+    "market_change_value %@ %@": {
+      "comment": "Price change since the first candle on the chart: signed dollar amount, then signed percent.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
     "market_chart_accessibility %lld": {
       "comment": "VoiceOver label of the candlestick chart. %lld = number of candles shown.",
       "extractionState": "manual",

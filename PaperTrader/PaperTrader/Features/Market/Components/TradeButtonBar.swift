@@ -24,7 +24,6 @@ struct TradeButtonBar: View {
         .padding(.horizontal, Spacing.md)
         .padding(.top, Spacing.sm)
         .padding(.bottom, Spacing.md)   // breathing room above the floating tab bar
-        .background(.bar)
     }
 
     private func button(_ side: OrderSide, title: LocalizedStringKey, tint: Color) -> some View {
@@ -32,6 +31,8 @@ struct TradeButtonBar: View {
             Text(title).frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
         .tint(tint)
     }
 }

@@ -29,25 +29,26 @@ struct MarketView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.md) {
-                // Re-evaluated every second so the pill turns "stale" even when no message arrives.
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    MarketHeader(price: viewModel.displayPrice, direction: labelDirection,
-                                 connection: viewModel.connection, isStale: isStale(at: context.date))
-                }
-                Picker("market_interval_picker", selection: $viewModel.interval) {
-                    ForEach(CandleInterval.allCases) { Text($0.displayName).tag($0) }
-                }
-                .pickerStyle(.segmented)
-
-                if let error = viewModel.error(for: .loadCandles) {
-                    ErrorBanner(message: error.localizedDescription, retry: viewModel.retry)
-                }
-                chart
+        // No ScrollView: the chart takes all the height left above the trade bar, so there is no dead gap.
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            // Re-evaluated every second so the pill turns "stale" even when no message arrives.
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                MarketHeader(price: viewModel.displayPrice, direction: labelDirection,
+                             connection: viewModel.connection, isStale: isStale(at: context.date),
+                             rangeOpen: viewModel.candles.first?.open)
             }
-            .padding(Spacing.md)
+            Picker("market_interval_picker", selection: $viewModel.interval) {
+                ForEach(CandleInterval.allCases) { Text($0.displayName).tag($0) }
+            }
+            .pickerStyle(.segmented)
+
+            if let error = viewModel.error(for: .loadCandles) {
+                ErrorBanner(message: error.localizedDescription, retry: viewModel.retry)
+            }
+            chart
         }
+        .padding(.horizontal, Spacing.md)
+        .padding(.top, Spacing.sm)
         .safeAreaInset(edge: .bottom) {
             // Disabled unless the feed is live and fresh, so the user never opens an order `FreshPriceRule` would refuse.
             TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -74,12 +75,11 @@ struct MarketView: View {
     private var chart: some View {
         if viewModel.candles.isEmpty {
             ProgressView()
-                .frame(maxWidth: .infinity, minHeight: 280)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .opacity(viewModel.isLoading(for: .loadCandles) ? 1 : 0)
         } else {
             CandlestickChart(candles: viewModel.candles)
-                // Fill most of the screen instead of leaving a gap above the trade bar; 280 pt floor for small phones.
-                .containerRelativeFrame(.vertical) { height, _ in max(280, height * 0.66) }
+                .frame(maxHeight: .infinity)
         }
     }
 
