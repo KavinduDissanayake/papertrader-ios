@@ -30,10 +30,10 @@ struct ViewFactory {
                 TradeViewModel(side: side, livePrice: livePrice,
                                wallet: container.ledger, orders: container.placeOrder)
             }
-        case .portfolio, .history:
-            ContentUnavailableView(tab.title, systemImage: tab.systemImage,
-                                   description: Text("Coming soon"))
-                .navigationTitle(tab.title)
+        case .portfolio:
+            PortfolioView(viewModel: PortfolioViewModel(wallet: container.ledger, market: container.marketStore))
+        case .history:
+            HistoryView(viewModel: HistoryViewModel(ledger: container.ledger))
         }
     }
 
