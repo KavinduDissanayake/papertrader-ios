@@ -7,6 +7,7 @@ PaperTrader uses **Clean Architecture** split into Swift Package modules, with a
 |---|---|
 | [Modules & layers](modules.md) | `Domain`, `Data`, `DesignSystem`, the app, and the dependency rules between them |
 | [Action-driven MVVM](action-driven-mvvm.md) | `BaseViewModel`, `ActionId`, `dispatch`, `bind`, and why it was chosen |
+| [Navigation](navigation.md) | `Router`, `Destination`, `ViewFactory`, one stack per tab |
 
 ## The picture in one diagram
 
