@@ -17,6 +17,7 @@ struct MarketView: View {
     @State private var viewModel: MarketViewModel
     @State private var tradeSide: OrderSide?
     @Environment(\.scenePhase) private var scenePhase
+    @State private var isPaused = false
     /// Same threshold as `FreshPriceRule`: older than this, the pill says "Price stale".
     private let staleAfter: TimeInterval = 5
     /// Builds the sheet's ViewModel; the market screen supplies its own live price.
@@ -61,9 +62,10 @@ struct MarketView: View {
         .task { if viewModel.candles.isEmpty { viewModel.start() } }
         // Lifecycle stays here, not in a shared modifier: this screen owns the socket and is the
         // only one that reacts to scene phase. Extract `.onScenePhase` when a second screen needs it.
-        .onChange(of: scenePhase) { old, new in
-            if new == .background { viewModel.pause() }
-            if new == .active, old == .background { viewModel.resume() }
+        // Returning goes background -> inactive -> active, so remember the pause instead of checking `old`.
+        .onChange(of: scenePhase) { _, new in
+            if new == .background { viewModel.pause(); isPaused = true }
+            if new == .active, isPaused { isPaused = false; viewModel.resume() }
         }
         .sheet(item: $tradeSide) { side in
             TradeSheet(viewModel: makeTrade(side) { [viewModel] in viewModel.lastTick?.price })
