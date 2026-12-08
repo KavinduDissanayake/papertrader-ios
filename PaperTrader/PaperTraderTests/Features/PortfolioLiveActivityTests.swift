@@ -39,7 +39,8 @@ struct PortfolioLiveActivityTests {
         if let price {
             await market.apply(.price(PriceTick(price: price, tradeTime: .now, receivedAt: .now)))
         }
-        let vm = PortfolioViewModel(wallet: ledger, market: market, liveActivity: fake, now: { [clock] in clock.now })
+        let vm = PortfolioViewModel(actions: DefaultPortfolioActions(wallet: ledger, market: market, liveActivity: fake),
+                                    now: { [clock] in clock.now })
         vm.load()
         await waitUntil { vm.wallet != nil }
         await vm.refreshPrice()

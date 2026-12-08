@@ -27,7 +27,7 @@ struct PortfolioHistoryTests {
         let market = MarketStore()
         await market.apply(.price(PriceTick(price: 60_000, tradeTime: .now, receivedAt: .now)))
 
-        let vm = PortfolioViewModel(wallet: ledger, market: market, liveActivity: FakeLiveActivity())
+        let vm = PortfolioViewModel(actions: DefaultPortfolioActions(wallet: ledger, market: market, liveActivity: FakeLiveActivity()))
         vm.load()
         await vm.refreshPrice()
         await waitUntil { vm.wallet != nil }
@@ -47,7 +47,7 @@ struct PortfolioHistoryTests {
         try await ledger.record(Self.trade(.buy, minute: 1, after: Wallet(usd: 5_000, btc: Decimal(string: "0.1")!)))
         try await ledger.record(Self.trade(.sell, minute: 2, after: .initial))
 
-        let vm = HistoryViewModel(ledger: ledger)
+        let vm = HistoryViewModel(actions: DefaultHistoryActions(ledger: ledger))
         vm.load()
         await waitUntil { vm.trades.count == 2 }
 

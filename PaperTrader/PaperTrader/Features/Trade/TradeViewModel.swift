@@ -14,11 +14,6 @@ import Observation
 import Domain
 import DesignSystem
 
-nonisolated enum TradeActionId: ActionIdType {
-    case loadWallet
-    case execute
-}
-
 @MainActor
 @Observable
 final class TradeViewModel: BaseViewModel<TradeActionId> {
@@ -35,20 +30,17 @@ final class TradeViewModel: BaseViewModel<TradeActionId> {
     private(set) var executedTrade: Trade?
 
     @ObservationIgnored private let livePrice: @MainActor () -> Decimal?
-    @ObservationIgnored private let walletRepository: any WalletRepository
-    @ObservationIgnored private let orders: any OrderPlacing
+    @ObservationIgnored private let actions: any TradeActions
     @ObservationIgnored private let engine = TradingEngine()
     @ObservationIgnored private let inputFormatter = AmountInputFormatter()
 
     init(side: OrderSide,
          livePrice: @escaping @MainActor () -> Decimal?,
-         wallet: any WalletRepository,
-         orders: any OrderPlacing) {
+         actions: any TradeActions) {
         self.side = side
         self.unit = side == .buy ? .usd : .btc
         self.livePrice = livePrice
-        self.walletRepository = wallet
-        self.orders = orders
+        self.actions = actions
         super.init()
     }
 
@@ -82,9 +74,9 @@ final class TradeViewModel: BaseViewModel<TradeActionId> {
     // MARK: - Actions
 
     func onAppear() {
-        let repository = walletRepository
+        let actions = self.actions
         dispatch(.loadWallet,
-                 work: { try await repository.wallet() },
+                 work: { try await actions.loadWallet() },
                  onSuccess: { [weak self] in self?.wallet = $0 })
     }
 
@@ -99,9 +91,9 @@ final class TradeViewModel: BaseViewModel<TradeActionId> {
     func confirm() {
         guard let amount else { return }
         let order = MarketOrder(side: side, amount: unit == .usd ? .usd(amount) : .btc(amount))
-        let orders = self.orders
+        let actions = self.actions
         dispatch(.execute,
-                 work: { try await orders.execute(order) },
+                 work: { try await actions.placeOrder(order) },
                  onSuccess: { [weak self] trade in
                      self?.executedTrade = trade
                      self?.wallet = trade.walletAfter

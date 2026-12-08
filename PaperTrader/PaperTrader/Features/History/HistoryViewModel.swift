@@ -9,20 +9,16 @@ import Foundation
 import Observation
 import Domain
 
-nonisolated enum HistoryActionId: ActionIdType {
-    case loadTrades
-}
-
 @MainActor
 @Observable
 final class HistoryViewModel: BaseViewModel<HistoryActionId> {
 
     private(set) var trades: [Trade] = []
 
-    @ObservationIgnored private let ledger: any TradeLedgerReading
+    @ObservationIgnored private let actions: any HistoryActions
 
-    init(ledger: any TradeLedgerReading) {
-        self.ledger = ledger
+    init(actions: any HistoryActions) {
+        self.actions = actions
         super.init()
     }
 
@@ -36,8 +32,8 @@ final class HistoryViewModel: BaseViewModel<HistoryActionId> {
 
     /// Newest first.
     func load() {
-        let ledger = self.ledger
-        dispatch(.loadTrades, work: { try await ledger.trades() },
+        let actions = self.actions
+        dispatch(.loadTrades, work: { try await actions.loadTrades() },
                  onSuccess: { [weak self] in self?.trades = $0.sorted { $0.executedAt > $1.executedAt } })
     }
 }

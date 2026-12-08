@@ -139,6 +139,15 @@ private final class Counter: @unchecked Sendable {
     var value = 0   // only touched from the test's main actor and the awaited fake
 }
 
+private extension MarketViewModel {
+    /// The real actions over fake history and feed, so each test reads like the screen's own wiring.
+    convenience init(candles: some CandleProviding,
+                     events: @escaping @Sendable (CandleInterval) -> AsyncStream<MarketEvent>,
+                     cache: CandleCache) {
+        self.init(actions: DefaultMarketActions(candles: candles, events: events, cache: cache))
+    }
+}
+
 private extension CandleCache {
     /// Reads nothing and drops writes, so tests never see a chart cached by a simulator run.
     static let noCache = CandleCache(directory: URL(filePath: "/nonexistent"))

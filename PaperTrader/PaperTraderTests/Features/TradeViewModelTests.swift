@@ -17,7 +17,8 @@ struct TradeViewModelTests {
     private func makeViewModel(side: OrderSide = .buy, price: Decimal? = 50_000,
                                orders: FakeOrders = FakeOrders()) async -> TradeViewModel {
         let vm = TradeViewModel(side: side, livePrice: { price },
-                                wallet: FakeWallet(Wallet(usd: 1000, btc: Decimal(string: "0.02")!)), orders: orders)
+                                actions: DefaultTradeActions(wallet: FakeWallet(Wallet(usd: 1000, btc: Decimal(string: "0.02")!)),
+                                                             orders: orders))
         vm.onAppear()
         await waitUntil { vm.wallet != nil }
         return vm

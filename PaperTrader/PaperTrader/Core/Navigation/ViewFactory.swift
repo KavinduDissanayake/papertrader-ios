@@ -8,8 +8,8 @@
 //  that knows which view belongs to which destination, so views stay
 //  decoupled from each other (a screen never imports another screen).
 //
-//  Later phases build ViewModels here from `AppContainer`, keeping
-//  dependency wiring out of the views.
+//  Each ViewModel and its feature `Actions` are built here from
+//  `AppContainer`, keeping dependency wiring out of the views.
 //
 
 import SwiftUI
@@ -24,17 +24,18 @@ struct ViewFactory {
     func root(for tab: AppTab) -> some View {
         switch tab {
         case .market:
+            let marketActions = DefaultMarketActions(candles: container.candles, events: container.marketEvents(interval:))
             // MarketView keeps the first ViewModel in @State, so re-renders don't reopen the feed.
-            MarketView(viewModel: MarketViewModel(candles: container.candles,
-                                                  events: container.marketEvents(interval:))) { side, livePrice in
+            MarketView(viewModel: MarketViewModel(actions: marketActions)) { side, livePrice in
                 TradeViewModel(side: side, livePrice: livePrice,
-                               wallet: container.ledger, orders: container.placeOrder)
+                               actions: DefaultTradeActions(wallet: container.ledger, orders: container.placeOrder))
             }
         case .portfolio:
-            PortfolioView(viewModel: PortfolioViewModel(wallet: container.ledger, market: container.marketStore,
-                                                        liveActivity: PositionLiveActivity()))
+            PortfolioView(viewModel: PortfolioViewModel(actions: DefaultPortfolioActions(wallet: container.ledger,
+                                                                                         market: container.marketStore,
+                                                                                         liveActivity: PositionLiveActivity())))
         case .history:
-            HistoryView(viewModel: HistoryViewModel(ledger: container.ledger))
+            HistoryView(viewModel: HistoryViewModel(actions: DefaultHistoryActions(ledger: container.ledger)))
         }
     }
 

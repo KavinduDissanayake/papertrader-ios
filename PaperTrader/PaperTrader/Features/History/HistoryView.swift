@@ -40,7 +40,7 @@ struct HistoryView: View {
 
 #Preview {
     NavigationStack {
-        HistoryView(viewModel: HistoryViewModel(ledger: AppContainer.preview.ledger))
+        HistoryView(viewModel: HistoryViewModel(actions: DefaultHistoryActions(ledger: AppContainer.preview.ledger)))
     }
     .withPreviewDependencies()
 }

@@ -12,14 +12,6 @@ import Foundation
 import Observation
 import Domain
 
-nonisolated enum PortfolioActionId: ActionIdType {
-    case loadWallet
-    case reset
-    case startLiveActivity
-    case stopLiveActivity
-    case trackLiveActivity
-}
-
 @MainActor
 @Observable
 final class PortfolioViewModel: BaseViewModel<PortfolioActionId> {
@@ -34,27 +26,21 @@ final class PortfolioViewModel: BaseViewModel<PortfolioActionId> {
     var isLiveActivityOn = false {
         didSet { if isLiveActivityOn != oldValue { applyLiveActivity(); trackLiveActivity() } }
     }
-    var isLiveActivityAvailable: Bool { liveActivity.isAvailable }
+    var isLiveActivityAvailable: Bool { actions.isLiveActivityAvailable }
 
-    @ObservationIgnored private let walletRepository: any WalletRepository
-    @ObservationIgnored private let market: any MarketSnapshotProviding
-    @ObservationIgnored private let liveActivity: any LiveActivityControlling
+    @ObservationIgnored private let actions: any PortfolioActions
     @ObservationIgnored private let now: @MainActor () -> Date
     @ObservationIgnored private var lastActivityUpdate: Date?
     /// The system budgets Live Activity updates and the price refreshes every second, so send at most one per window.
     @ObservationIgnored private let activityUpdateInterval: TimeInterval = 5
 
-    init(wallet: any WalletRepository,
-         market: any MarketSnapshotProviding,
-         liveActivity: any LiveActivityControlling,
+    init(actions: any PortfolioActions,
          now: @escaping @MainActor () -> Date = { .now }) {
-        self.walletRepository = wallet
-        self.market = market
-        self.liveActivity = liveActivity
+        self.actions = actions
         self.now = now
         super.init()
         // An activity left on the Lock Screen by a previous launch: show the switch as on.
-        if liveActivity.isActive { isLiveActivityOn = true }
+        if actions.isLiveActivityActive { isLiveActivityOn = true }
     }
 
     var totalValue: Decimal? {
@@ -72,19 +58,19 @@ final class PortfolioViewModel: BaseViewModel<PortfolioActionId> {
     }
 
     func load() {
-        let repository = walletRepository
-        dispatch(.loadWallet, work: { try await repository.wallet() },
+        let actions = self.actions
+        dispatch(.loadWallet, work: { try await actions.loadWallet() },
                  onSuccess: { [weak self] in self?.wallet = $0 })
     }
 
     func refreshPrice() async {
-        if let tick = await market.latestTick() { price = tick.price }
+        if let latest = await actions.latestPrice() { price = latest }
         await updateLiveActivityIfDue()
     }
 
     func reset() {
-        let repository = walletRepository
-        dispatch(.reset, work: { try await repository.reset() },
+        let actions = self.actions
+        dispatch(.reset, work: { try await actions.resetWallet() },
                  onSuccess: { [weak self] in self?.wallet = .initial })
     }
 
@@ -96,17 +82,17 @@ final class PortfolioViewModel: BaseViewModel<PortfolioActionId> {
     }
 
     private func applyLiveActivity() {
-        let controller = liveActivity
+        let actions = self.actions
         if isLiveActivityOn {
-            guard !controller.isActive else { return }                  // already on the Lock Screen
+            guard !actions.isLiveActivityActive else { return }                  // already on the Lock Screen
             guard let snapshot else { isLiveActivityOn = false; return } // nothing to show yet
             dispatch(.startLiveActivity,
-                     work: { try await controller.start(snapshot) },
+                     work: { try await actions.startLiveActivity(snapshot) },
                      onSuccess: { [weak self] _ in self?.lastActivityUpdate = self?.now() },
                      onFailure: { [weak self] _ in self?.isLiveActivityOn = false })
         } else {
-            guard controller.isActive else { return }
-            dispatch(.stopLiveActivity, work: { await controller.end() }, onSuccess: { _ in })
+            guard actions.isLiveActivityActive else { return }
+            dispatch(.stopLiveActivity, work: { await actions.stopLiveActivity() }, onSuccess: { _ in })
         }
     }
 
@@ -131,10 +117,10 @@ final class PortfolioViewModel: BaseViewModel<PortfolioActionId> {
     }
 
     private func updateLiveActivityIfDue() async {
-        guard isLiveActivityOn, liveActivity.isActive, let snapshot else { return }
+        guard isLiveActivityOn, actions.isLiveActivityActive, let snapshot else { return }
         let current = now()
         if let last = lastActivityUpdate, current.timeIntervalSince(last) < activityUpdateInterval { return }
         lastActivityUpdate = current
-        await liveActivity.update(snapshot)
+        await actions.updateLiveActivity(snapshot)
     }
 }

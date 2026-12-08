@@ -112,11 +112,11 @@ struct MarketView: View {
 #Preview {
     let container = AppContainer.preview
     NavigationStack {
-        MarketView(viewModel: MarketViewModel(candles: container.candles,
-                                              events: container.marketEvents(interval:)),
+        MarketView(viewModel: MarketViewModel(actions: DefaultMarketActions(candles: container.candles,
+                                                                            events: container.marketEvents(interval:))),
                    makeTrade: { side, livePrice in
                        TradeViewModel(side: side, livePrice: livePrice,
-                                      wallet: container.ledger, orders: container.placeOrder)
+                                      actions: DefaultTradeActions(wallet: container.ledger, orders: container.placeOrder))
                    })
     }
     .withPreviewDependencies()

@@ -79,13 +79,13 @@ struct TradeSheet: View {
 #Preview("Buy") {
     let container = AppContainer.preview
     TradeSheet(viewModel: TradeViewModel(side: .buy, livePrice: { 47_850 },
-                                         wallet: container.ledger, orders: container.placeOrder))
+                                         actions: DefaultTradeActions(wallet: container.ledger, orders: container.placeOrder)))
         .withPreviewDependencies()
 }
 
 #Preview("Sell") {
     let container = AppContainer.preview
     TradeSheet(viewModel: TradeViewModel(side: .sell, livePrice: { 47_850 },
-                                         wallet: container.ledger, orders: container.placeOrder))
+                                         actions: DefaultTradeActions(wallet: container.ledger, orders: container.placeOrder)))
         .withPreviewDependencies()
 }

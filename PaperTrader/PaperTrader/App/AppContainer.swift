@@ -44,7 +44,7 @@ final class AppContainer: Sendable {
 
     /// Live market feed. Every event also updates `marketStore`, so an order
     /// placed from any screen uses the same latest price the user sees.
-    func marketEvents(interval: CandleInterval) -> AsyncStream<MarketEvent> {
+    nonisolated func marketEvents(interval: CandleInterval) -> AsyncStream<MarketEvent> {
         let source = priceStream.events(interval: interval)
         let store = marketStore
         return AsyncStream { continuation in
