@@ -1,16 +1,85 @@
+![PaperTrader: BTC/USD paper trading for iOS](docs/banner.png)
+
 # PaperTrader
 
-Native iOS BTC/USD paper trading simulator (SwiftUI, iOS 17+).
+A native iOS paper-trading simulator for BTC/USD. It shows a live candlestick chart from Binance, fills
+market orders locally at the live price against a mock $10,000 wallet, and keeps the trade history on
+the device. No account, no backend, no real money.
 
-Monorepo: `PaperTrader/` app + `PaperTraderKit/` Swift package (Domain, Data, DesignSystem, Utils).
+| Market | Trade | Portfolio | History | Lock Screen |
+|---|---|---|---|---|
+| ![Market](docs/screenshots/market-dark.png) | ![Trade](docs/screenshots/trade-dark.png) | ![Portfolio](docs/screenshots/portfolio-dark.png) | ![History](docs/screenshots/history-dark.png) | ![Lock Screen](docs/screenshots/lock-screen.png) |
 
 ## Open and run
+
+Requirements: **Xcode 27** (the project uses the Xcode 27 project format), Swift 6 language mode,
+deployment target **iOS 17.0**. It has been run on the iOS 27.2 simulator only.
 
 1. Open `PaperTrader/PaperTrader.xcodeproj` in Xcode.
 2. Pick the **PaperTrader** scheme and an iPhone simulator.
 3. Press **Run** (⌘R). Tests: **Product → Test** (⌘U).
 
 Xcode resolves the Swift packages on first open; no other setup is needed.
+
+## What it does
+
+- **Chart:** 500 candles over REST on load (`/api/v3/klines`), drawn with Swift Charts; six intervals.
+  The last chart is cached on disk and shown first.
+- **Live price:** one combined WebSocket stream (trades and the current candle) updates the price and
+  the chart.
+- **Orders:** Buy and Sell are market orders filled locally at the latest WebSocket price, read inside
+  the use case at execution, not from the screen. No network call is made.
+- **Wallet:** starts at $10,000 and 0 BTC. Money is `Decimal` everywhere.
+- **Portfolio:** total value is BTC × live price + USD, with profit and loss against the start.
+- **History:** every trade is saved with SwiftData and survives a restart.
+- **USD only:** Binance quotes USDT; the UI always shows USD.
+- **Extras:** Home Screen widget, Lock Screen Live Activity and Dynamic Island.
+
+## Architecture
+
+MVVM with one `Actions` protocol per feature, on top of a local Swift package with compiler-enforced
+layers: `Domain` (models, rules, use cases; Foundation only) ← `Data` (Binance, SwiftData) and
+`DesignSystem` (tokens, formatters, components). The app target holds the screens and wires everything
+in `AppContainer`; dependencies are injected through protocols, so every view model is tested with fakes.
+
+Details: [overview](docs/architecture/README.md) · [action-driven MVVM](docs/architecture/action-driven-mvvm.md) ·
+[modules](docs/architecture/modules.md) · [navigation](docs/architecture/navigation.md)
+
+## Edge cases
+
+| Scenario | Behaviour |
+|---|---|
+| Offline at launch | Cached chart is shown, the status pill says offline, trading is disabled |
+| Connection drops | Reconnects with exponential backoff (1 s to 30 s) plus jitter, then backfills missed candles |
+| Stale price (over 5 s old) | Trading is blocked; the pill says "Price stale" |
+| Binance closes the socket (24 h limit) | Reconnects silently |
+| REST host blocked (HTTP 451) | Falls back to the `data-api.binance.vision` mirror |
+| Malformed stream message | Skipped; the stream continues |
+| Zero, invalid or too-large amount | Button disabled, reason shown inline before the tap |
+| Double tap on confirm | One order: the view model ignores a second tap, and the use case is serialized |
+| App killed mid-trade | Each trade stores the wallet after it and is saved in one write, so the state stays consistent |
+| Background and foreground | Chart is saved on the way out, history is backfilled on return |
+
+## Trade-offs and known limits
+
+- **Alamofire** is the only external dependency. It sits behind the `HTTPClient` protocol in one file,
+  and its event monitor drives the request logging. `URLSession` would do the single GET just as well;
+  swapping it is a one-file change.
+- **No tick throttle.** Every trade event updates the price label. 10,000 events are applied in about
+  0.3 s in the performance test, so it has not been needed; a 100 to 250 ms throttle is the next step
+  for very volatile markets.
+- **`Retry-After`** on HTTP 429 and 418 is parsed into the error but not waited on automatically; the
+  user sees the error and retries.
+- **WebSocket host** has no fallback for regions where `stream.binance.com` is blocked.
+- **Live Activity in the background** uses a demo-only keep-alive; see Background refresh below.
+- **UI test** uses the live Binance feed and is skipped when there is no network.
+
+## Tests
+
+- `PaperTraderKit`: 87 unit tests (trading engine, validation rules, use cases, DTO decoding, price
+  stream reconnects, persistence, formatters, logging).
+- App: 50 unit tests for the view models and services, one performance test (10,000 live events), and
+  one UI test that buys BTC and finds the trade in History.
 
 ## Project layout
 
