@@ -25,6 +25,10 @@ let package = Package(
         .library(name: "Data",         targets: ["Data"]),
         .library(name: "DesignSystem", targets: ["DesignSystem"]),
     ],
+    dependencies: [
+        // HTTP networking. Used ONLY inside Data, behind the `HTTPClient` protocol.
+        .package(url: "https://github.com/Alamofire/Alamofire.git", from: "5.10.0"),
+    ],
     targets: [
         // MARK: - Domain (pure Swift, no frameworks)
         .target(
@@ -39,7 +43,10 @@ let package = Package(
         // MARK: - Data (REST, WebSocket, SwiftData) → depends on Domain only
         .target(
             name: "Data",
-            dependencies: ["Domain"],
+            dependencies: [
+                "Domain",
+                .product(name: "Alamofire", package: "Alamofire"),
+            ],
             swiftSettings: [.enableUpcomingFeature("ApproachableConcurrency")]
         ),
         .testTarget(
