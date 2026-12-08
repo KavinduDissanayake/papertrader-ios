@@ -27,7 +27,8 @@ struct PortfolioHistoryTests {
         let market = MarketStore()
         await market.apply(.price(PriceTick(price: 60_000, tradeTime: .now, receivedAt: .now)))
 
-        let vm = PortfolioViewModel(actions: DefaultPortfolioActions(wallet: ledger, market: market, liveActivity: FakeLiveActivity()))
+        let vm = PortfolioViewModel(actions: DefaultPortfolioActions(wallet: ledger, market: market, liveActivity: FakeLiveActivity(),
+                                                                     preferences: UserDefaults(suiteName: UUID().uuidString)!))
         vm.load()
         await vm.refreshPrice()
         await waitUntil { vm.wallet != nil }

@@ -16,9 +16,10 @@ struct RootView: View {
     @Environment(\.appContainer) private var container
     @Environment(Router.self) private var router
     @Environment(BannerCenter.self) private var banners
+    @Environment(PortfolioViewModel.self) private var portfolio
 
     var body: some View {
-        let factory = ViewFactory(container: container)
+        let factory = ViewFactory(container: container, portfolio: portfolio)
 
         TabView(selection: Binding(get: { router.selectedTab }, set: { router.select($0) })) {
             ForEach(AppTab.allCases) { tab in

@@ -27,6 +27,8 @@ struct PortfolioLiveActivityTests {
 
     private let fake = FakeLiveActivity()
     private let clock = Clock()
+    /// Its own suite per test, so the saved switch never touches the simulator app's real defaults.
+    private let preferences = UserDefaults(suiteName: UUID().uuidString)!
 
     /// A loaded view model. `btc` > 0 records one buy that leaves $5,000 and that much BTC.
     private func makeViewModel(btc: Decimal = Decimal(string: "0.1")!, price: Decimal? = 60_000) async throws -> PortfolioViewModel {
@@ -39,12 +41,50 @@ struct PortfolioLiveActivityTests {
         if let price {
             await market.apply(.price(PriceTick(price: price, tradeTime: .now, receivedAt: .now)))
         }
-        let vm = PortfolioViewModel(actions: DefaultPortfolioActions(wallet: ledger, market: market, liveActivity: fake),
+        let vm = PortfolioViewModel(actions: DefaultPortfolioActions(wallet: ledger, market: market, liveActivity: fake,
+                                                                     preferences: preferences),
                                     now: { [clock] in clock.now })
         vm.load()
         await waitUntil { vm.wallet != nil }
         await vm.refreshPrice()
         return vm
+    }
+
+    @Test("on launch the activity starts by default, with no visit to the Portfolio tab")
+    func startsOnLaunchByDefault() async throws {
+        let fresh = PortfolioViewModel(actions: DefaultPortfolioActions(wallet: try PersistenceActor.make(inMemory: true),
+                                                                        market: MarketStore(), liveActivity: fake,
+                                                                        preferences: preferences))
+        await fresh.start()
+        await waitUntil { fake.started.count == 1 }
+        #expect(fresh.isLiveActivityOn)
+    }
+
+    @Test("turning the switch off is remembered, so the next launch does not start it")
+    func offIsRemembered() async throws {
+        let vm = try await makeViewModel()
+        vm.isLiveActivityOn = true
+        await waitUntil { fake.started.count == 1 }
+        vm.isLiveActivityOn = false
+        await waitUntil { fake.isActive == false }
+
+        let next = PortfolioViewModel(actions: DefaultPortfolioActions(wallet: try PersistenceActor.make(inMemory: true),
+                                                                       market: MarketStore(), liveActivity: fake,
+                                                                       preferences: preferences))
+        await next.start()
+        #expect(next.isLiveActivityOn == false)
+        #expect(fake.started.count == 1)
+    }
+
+    @Test("an activity swiped away on the Lock Screen turns the switch off")
+    func dismissedTurnsSwitchOff() async throws {
+        let vm = try await makeViewModel()
+        vm.isLiveActivityOn = true
+        await waitUntil { fake.started.count == 1 }
+        fake.isActive = false   // what ActivityKit reports after a swipe-away
+        clock.now.addTimeInterval(10)
+        await vm.refreshPrice()
+        #expect(vm.isLiveActivityOn == false)
     }
 
     @Test("turning the switch on starts one activity with the position valued at the live price")

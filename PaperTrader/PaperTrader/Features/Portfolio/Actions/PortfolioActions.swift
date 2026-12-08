@@ -15,6 +15,8 @@ import Domain
 protocol PortfolioActions: Sendable {
     var isLiveActivityAvailable: Bool { get }
     var isLiveActivityActive: Bool { get }
+    /// The "Show on Lock Screen" choice, kept across launches. On until the user turns it off.
+    var isLiveActivityPreferred: Bool { get nonmutating set }
 
     func loadWallet() async throws -> Wallet
     func resetWallet() async throws
@@ -29,11 +31,20 @@ final class DefaultPortfolioActions: PortfolioActions {
     private let wallet: any WalletRepository
     private let market: any MarketSnapshotProviding
     private let liveActivity: any LiveActivityControlling
+    private let preferences: UserDefaults
+    private static let preferenceKey = "live_activity_enabled"
 
-    init(wallet: any WalletRepository, market: any MarketSnapshotProviding, liveActivity: any LiveActivityControlling) {
+    init(wallet: any WalletRepository, market: any MarketSnapshotProviding, liveActivity: any LiveActivityControlling,
+         preferences: UserDefaults = .standard) {
         self.wallet = wallet
         self.market = market
         self.liveActivity = liveActivity
+        self.preferences = preferences
+    }
+
+    var isLiveActivityPreferred: Bool {
+        get { preferences.object(forKey: Self.preferenceKey) as? Bool ?? true }
+        set { preferences.set(newValue, forKey: Self.preferenceKey) }
     }
 
     var isLiveActivityAvailable: Bool { liveActivity.isAvailable }

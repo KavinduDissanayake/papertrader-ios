@@ -22,10 +22,11 @@ final class PositionLiveActivity: LiveActivityControlling {
     private var activity = Activity<PositionActivityAttributes>.activities.first
 
     var isAvailable: Bool { ActivityAuthorizationInfo().areActivitiesEnabled }
-    var isActive: Bool { activity != nil }
+    /// False once the user swipes the activity away on the Lock Screen, so the switch can show it and restart it.
+    var isActive: Bool { activity.map { [.active, .stale].contains($0.activityState) } ?? false }
 
     func start(_ snapshot: PortfolioSnapshot) async throws {
-        guard activity == nil else { return }
+        guard !isActive else { return }
         activity = try Activity.request(attributes: PositionActivityAttributes(), content: content(snapshot))
     }
 

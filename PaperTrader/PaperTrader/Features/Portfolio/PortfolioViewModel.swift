@@ -24,7 +24,12 @@ final class PortfolioViewModel: BaseViewModel<PortfolioActionId> {
 
     /// The "Show on Lock Screen" switch. Setting it starts or ends the Live Activity.
     var isLiveActivityOn = false {
-        didSet { if isLiveActivityOn != oldValue { applyLiveActivity(); trackLiveActivity() } }
+        didSet {
+            guard isLiveActivityOn != oldValue else { return }
+            actions.isLiveActivityPreferred = isLiveActivityOn
+            applyLiveActivity()
+            trackLiveActivity()
+        }
     }
     var isLiveActivityAvailable: Bool { actions.isLiveActivityAvailable }
 
@@ -55,6 +60,16 @@ final class PortfolioViewModel: BaseViewModel<PortfolioActionId> {
     /// P&L as a fraction of the starting balance: 0.0125 = +1.25 %.
     var profitAndLossFraction: Decimal? {
         profitAndLoss.map { $0 / Wallet.initialUSD }
+    }
+
+    /// App launch: loads the position and, unless the user turned it off, puts it on the Lock Screen
+    /// straight away, so it does not wait for the Portfolio tab to be opened.
+    func start() async {
+        guard wallet == nil else { return }
+        // A failure here is shown and retried by the Portfolio screen's own `load()`.
+        wallet = try? await actions.loadWallet()
+        await refreshPrice()
+        if actions.isLiveActivityPreferred, actions.isLiveActivityAvailable, wallet != nil { isLiveActivityOn = true }
     }
 
     func load() {
@@ -117,10 +132,18 @@ final class PortfolioViewModel: BaseViewModel<PortfolioActionId> {
     }
 
     private func updateLiveActivityIfDue() async {
-        guard isLiveActivityOn, actions.isLiveActivityActive, let snapshot else { return }
+        guard isLiveActivityOn else { return }
+        // Swiped away on the Lock Screen: show the switch as off instead of updating nothing.
+        guard actions.isLiveActivityActive else {
+            if !isLoading(for: .startLiveActivity) { isLiveActivityOn = false }
+            return
+        }
         let current = now()
         if let last = lastActivityUpdate, current.timeIntervalSince(last) < activityUpdateInterval { return }
-        lastActivityUpdate = current
+        lastActivityUpdate = current   // before the await, so overlapping refreshes can't both send
+        // Trades placed on the Market tab reach the Lock Screen without opening Portfolio.
+        if let latest = try? await actions.loadWallet() { wallet = latest }
+        guard let snapshot else { return }
         await actions.updateLiveActivity(snapshot)
     }
 }

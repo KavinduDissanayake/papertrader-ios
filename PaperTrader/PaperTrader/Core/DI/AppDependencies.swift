@@ -20,10 +20,18 @@ struct AppDependenciesModifier: ViewModifier {
     @State private var router: Router
     /// In-app notification banners; `RootView` hosts them, any screen posts with `show(...)`.
     @State private var banners = BannerCenter()
+    /// One Portfolio model for the whole app: it owns the Lock Screen Live Activity, which runs on every tab.
+    @State private var portfolio: PortfolioViewModel
+    /// Production only: previews must not put a real Live Activity on the Lock Screen.
+    private let startsLiveActivity: Bool
 
-    init(container: AppContainer, router: Router) {
+    init(container: AppContainer, router: Router, startsLiveActivity: Bool) {
         _container = State(initialValue: container)
         _router = State(initialValue: router)
+        let actions = DefaultPortfolioActions(wallet: container.ledger, market: container.marketStore,
+                                              liveActivity: PositionLiveActivity())
+        _portfolio = State(initialValue: PortfolioViewModel(actions: actions))
+        self.startsLiveActivity = startsLiveActivity
     }
 
     func body(content: Content) -> some View {
@@ -31,6 +39,8 @@ struct AppDependenciesModifier: ViewModifier {
             .environment(\.appContainer, container)
             .environment(router)
             .environment(banners)
+            .environment(portfolio)
+            .task { if startsLiveActivity { await portfolio.start() } }
     }
 }
 
@@ -38,14 +48,14 @@ extension View {
     /// Production wiring. The App passes its one container so the background refresh shares the ledger;
     /// the modifier keeps the first container and router in `@State`, so re-renders never replace them.
     func withAppDependencies(container: AppContainer) -> some View {
-        modifier(AppDependenciesModifier(container: container, router: Router()))
+        modifier(AppDependenciesModifier(container: container, router: Router(), startsLiveActivity: true))
     }
 
 #if DEBUG
     /// Preview / test wiring with fakes — use in every `#Preview`.
     @MainActor func withPreviewDependencies(router: Router? = nil) -> some View {
         FontRegistry.registerAll()   // previews don't run the App's init
-        return modifier(AppDependenciesModifier(container: .preview, router: router ?? Router()))
+        return modifier(AppDependenciesModifier(container: .preview, router: router ?? Router(), startsLiveActivity: false))
     }
 #endif
 }

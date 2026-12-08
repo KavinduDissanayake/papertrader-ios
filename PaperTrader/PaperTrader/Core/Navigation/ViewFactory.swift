@@ -18,6 +18,8 @@ import SwiftUI
 struct ViewFactory {
 
     let container: AppContainer
+    /// Shared app-wide so the Live Activity it owns keeps running on every tab.
+    let portfolio: PortfolioViewModel
 
     /// Root screen of a tab.
     @ViewBuilder
@@ -31,9 +33,7 @@ struct ViewFactory {
                                actions: DefaultTradeActions(wallet: container.ledger, orders: container.placeOrder))
             }
         case .portfolio:
-            PortfolioView(viewModel: PortfolioViewModel(actions: DefaultPortfolioActions(wallet: container.ledger,
-                                                                                         market: container.marketStore,
-                                                                                         liveActivity: PositionLiveActivity())))
+            PortfolioView(viewModel: portfolio)
         case .history:
             HistoryView(viewModel: HistoryViewModel(actions: DefaultHistoryActions(ledger: container.ledger)))
         }
