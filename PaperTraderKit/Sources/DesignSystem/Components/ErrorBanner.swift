@@ -34,7 +34,7 @@ public struct ErrorBanner: View {
             }
         }
         .padding(Spacing.md)
-        .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.control))
+        .background(Color.groupedCard, in: RoundedRectangle(cornerRadius: Radius.groupedCard))
         .accessibilityElement(children: .combine)
     }
 }

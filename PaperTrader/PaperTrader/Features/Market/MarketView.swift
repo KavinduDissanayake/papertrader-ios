@@ -18,6 +18,10 @@ struct MarketView: View {
     @State private var tradeSide: OrderSide?
     @Environment(\.scenePhase) private var scenePhase
     @State private var isPaused = false
+    @Environment(BannerCenter.self) private var banners: BannerCenter?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The trade sheet zooms out of the Buy / Sell button that opened it (iOS 18+).
+    @Namespace private var tradeZoom
     /// Same threshold as `FreshPriceRule`: older than this, the pill says "Price stale".
     private let staleAfter: TimeInterval = 5
     /// Builds the sheet's ViewModel; the market screen supplies its own live price.
@@ -63,7 +67,8 @@ struct MarketView: View {
         .safeAreaInset(edge: .bottom) {
             // Disabled unless the feed is live and fresh, so the user never opens an order `FreshPriceRule` would refuse.
             TimelineView(.periodic(from: .now, by: 1)) { context in
-                TradeButtonBar(isEnabled: viewModel.connection == .connected && !isStale(at: context.date)) {
+                TradeButtonBar(isEnabled: viewModel.connection == .connected && !isStale(at: context.date),
+                               zoomNamespace: zoomNamespace) {
                     tradeSide = $0
                 }
             }
@@ -77,9 +82,11 @@ struct MarketView: View {
             if new == .background { viewModel.pause(); isPaused = true }
             if new == .active, isPaused { isPaused = false; viewModel.resume() }
         }
+        .onChange(of: viewModel.connection) { old, new in announceConnectionChange(from: old, to: new) }
         .sheet(item: $tradeSide) { side in
             TradeSheet(viewModel: makeTrade(side) { [viewModel] in viewModel.lastTick?.price })
                 .presentationDetents([.large])
+                .zoomTransition(sourceID: side, in: zoomNamespace)
         }
     }
 
@@ -100,6 +107,22 @@ struct MarketView: View {
         case .up: .up
         case .down: .down
         case .flat: .flat
+        }
+    }
+
+    /// No zoom when Reduce Motion is on: the sheet uses the system presentation instead.
+    private var zoomNamespace: Namespace.ID? { reduceMotion ? nil : tradeZoom }
+
+    /// Banners only for a live feed dropping and coming back, not for launch or pausing in the background.
+    private func announceConnectionChange(from old: ConnectionState, to new: ConnectionState) {
+        switch (old, new) {
+        case (.connected, .reconnecting), (.connected, .offline):
+            banners?.show(.warning, title: String(localized: "banner_connection_lost_title"),
+                          message: String(localized: "banner_connection_lost_message"))
+        case (.reconnecting, .connected), (.offline, .connected):
+            banners?.show(.success, title: String(localized: "banner_back_online_title"))
+        default:
+            break
         }
     }
 

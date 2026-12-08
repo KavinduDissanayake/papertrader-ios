@@ -7,7 +7,6 @@
 //
 
 import SwiftUI
-import UIKit
 
 public extension View {
     /// Wraps the content in an inset-grouped card. Put it on a `Color.groupedBackground` screen.
@@ -17,13 +16,12 @@ public extension View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.groupedCard, in: RoundedRectangle(cornerRadius: Radius.groupedCard))
     }
-}
 
-public extension Color {
-    /// Screen background of an inset-grouped `List`.
-    static let groupedBackground = Color(uiColor: .systemGroupedBackground)
-    /// Section fill of an inset-grouped `List`.
-    static let groupedCard = Color(uiColor: .secondarySystemGroupedBackground)
+    /// Gives a `List` the app's grouped background. Pair with `.listRowBackground(Color.groupedCard)` on its sections.
+    func groupedListBackground() -> some View {
+        scrollContentBackground(.hidden)
+            .background(Color.groupedBackground)
+    }
 }
 
 #Preview {

@@ -38,10 +38,11 @@ public struct AmountInputField: View {
                     .font(.priceBody)
                     .foregroundStyle(.secondary)
             }
-            .padding(Spacing.md)
-            .background(Color.surface, in: RoundedRectangle(cornerRadius: Radius.control))
+            .padding(.horizontal, Spacing.md + Spacing.xs)   // same 20 pt inset as grouped cards
+            .padding(.vertical, Spacing.md)
+            .background(Color.groupedCard, in: RoundedRectangle(cornerRadius: Radius.groupedCard))
             .overlay {
-                RoundedRectangle(cornerRadius: Radius.control)
+                RoundedRectangle(cornerRadius: Radius.groupedCard)
                     .stroke(error == nil ? Color.clear : Color.priceDown, lineWidth: 1)
             }
 

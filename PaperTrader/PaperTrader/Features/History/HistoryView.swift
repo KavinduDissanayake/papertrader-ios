@@ -25,8 +25,10 @@ struct HistoryView: View {
                 } header: {
                     Text(day.day, format: .dateTime.weekday(.wide).day().month(.wide))
                 }
+                .listRowBackground(Color.groupedCard)
             }
         }
+        .groupedListBackground()
         .overlay {
             if viewModel.trades.isEmpty, !viewModel.isLoading(for: .loadTrades) {
                 ContentUnavailableView("history_empty_title", systemImage: "clock.arrow.circlepath",

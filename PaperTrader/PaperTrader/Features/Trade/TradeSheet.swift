@@ -16,6 +16,10 @@ struct TradeSheet: View {
 
     @State private var viewModel: TradeViewModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(BannerCenter.self) private var banners: BannerCenter?
+    private let btc = BTCFormatter()
+    /// Same slim height as the Buy / Sell bar that opened the sheet.
+    private let confirmHeight: CGFloat = 50
 
     init(viewModel: TradeViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -31,6 +35,7 @@ struct TradeSheet: View {
                 }
             }
             .padding(Spacing.md)
+            .background(Color.groupedBackground.ignoresSafeArea())
             .navigationTitle(viewModel.side == .buy ? "trade_sheet_buy_title" : "trade_sheet_sell_title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -38,11 +43,22 @@ struct TradeSheet: View {
             }
         }
         .task { viewModel.onAppear() }
+        // Posted once the sheet is gone, so the banner is visible on the screen underneath.
+        .onDisappear { announceFill() }
+    }
+
+    private func announceFill() {
+        guard let trade = viewModel.executedTrade else { return }
+        let amount = btc.btc(trade.btcAmount)
+        banners?.show(.success, title: trade.side == .buy
+                      ? String(localized: "trade_bought_amount \(amount)")
+                      : String(localized: "trade_sold_amount \(amount)"))
     }
 
     private var form: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             WalletBalancesRow(wallet: viewModel.wallet)
+                .groupedCard()
 
             Picker("trade_unit_picker", selection: $viewModel.unit) {
                 ForEach(TradeViewModel.Unit.allCases) { Text($0.rawValue).tag($0) }
@@ -56,6 +72,7 @@ struct TradeSheet: View {
 
             OrderEstimateRow(estimate: viewModel.estimate, isUSDAmount: viewModel.unit == .usd,
                              price: viewModel.price)
+                .groupedCard()
 
             Spacer()
 
@@ -67,10 +84,12 @@ struct TradeSheet: View {
                         Text(viewModel.side == .buy ? "trade_buy_at_market" : "trade_sell_at_market")
                     }
                 }
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .font(.labelText)
+                .frame(maxWidth: .infinity, minHeight: confirmHeight)
             }
             .buttonStyle(.borderedProminent)
-            .tint(viewModel.side == .buy ? Color.priceUp : Color.priceDown)
+            .buttonBorderShape(.capsule)
+            .tint(viewModel.side == .buy ? Color.tradeBuy : Color.tradeSell)
             .disabled(!viewModel.canConfirm)
         }
     }

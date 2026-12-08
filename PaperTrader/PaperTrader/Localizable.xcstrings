@@ -536,7 +536,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buy"
+            "value" : "Buy BTC"
           }
         }
       }
@@ -584,7 +584,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sell"
+            "value" : "Sell BTC"
           }
         }
       }
@@ -693,6 +693,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Waiting for a live price"
+          }
+        }
+      }
+    },
+    "banner_connection_lost_title" : {
+      "comment" : "In-app banner title when the live price feed drops.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection lost"
+          }
+        }
+      }
+    },
+    "banner_connection_lost_message" : {
+      "comment" : "In-app banner message under \"Connection lost\"; the app retries automatically.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconnecting to the live price…"
+          }
+        }
+      }
+    },
+    "banner_back_online_title" : {
+      "comment" : "In-app banner title when the live price feed reconnects after a drop.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back online"
           }
         }
       }

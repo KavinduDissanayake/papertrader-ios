@@ -18,6 +18,8 @@ import DesignSystem
 struct AppDependenciesModifier: ViewModifier {
     @State private var container: AppContainer
     @State private var router: Router
+    /// In-app notification banners; `RootView` hosts them, any screen posts with `show(...)`.
+    @State private var banners = BannerCenter()
 
     init(container: AppContainer, router: Router) {
         _container = State(initialValue: container)
@@ -28,6 +30,7 @@ struct AppDependenciesModifier: ViewModifier {
         content
             .environment(\.appContainer, container)
             .environment(router)
+            .environment(banners)
     }
 }
 

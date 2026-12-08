@@ -29,11 +29,17 @@ struct PortfolioView: View {
                     ProfitLossLabel(amount: pnl, fraction: fraction)
                 }
             }
+            .listRowBackground(Color.groupedCard)
+
             BalancesSection(wallet: viewModel.wallet, price: viewModel.price)
+                .listRowBackground(Color.groupedCard)
+
             LiveActivitySection(isOn: $viewModel.isLiveActivityOn,
                                 isAvailable: viewModel.isLiveActivityAvailable,
                                 isReady: viewModel.wallet != nil,
                                 hasFailed: viewModel.error(for: .startLiveActivity) != nil)
+                .listRowBackground(Color.groupedCard)
+
             Section {
                 Button("portfolio_reset_button", role: .destructive) { isConfirmingReset = true }
                     .disabled(viewModel.isLoading(for: .reset))
@@ -43,10 +49,13 @@ struct PortfolioView: View {
                     } message: {
                         Text("portfolio_reset_confirm_message")
                     }
+
             } footer: {
                 Text("portfolio_reset_footer")
             }
+            .listRowBackground(Color.groupedCard)
         }
+        .groupedListBackground()
         .navigationTitle("portfolio_title")
         .onAppear { viewModel.load() }
         .task {

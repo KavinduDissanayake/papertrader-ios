@@ -25,6 +25,10 @@ enum ColorAsset: String, CaseIterable {
     case priceDown   = "PriceDown"
     case surface     = "Surface"
     case accentBrand = "AccentBrand"
+    case groupedBackground = "GroupedBackground"
+    case groupedCard = "GroupedCard"
+    case tradeBuy    = "TradeBuy"
+    case tradeSell   = "TradeSell"
 
     var color: Color { Color(rawValue, bundle: .module) }
 }
@@ -40,4 +44,12 @@ public extension Color {
     static let surface = ColorAsset.surface.color
     /// Brand accent for primary actions.
     static let accent = ColorAsset.accentBrand.color
+    /// Screen background behind grouped cards and lists. Dark is a soft charcoal, not pure black, to cut glare.
+    static let groupedBackground = ColorAsset.groupedBackground.color
+    /// Card / list-row fill on `groupedBackground`.
+    static let groupedCard = ColorAsset.groupedCard.color
+    /// Buy button fill. Darker than `priceUp` so white text passes 4.5:1 in both modes.
+    static let tradeBuy = ColorAsset.tradeBuy.color
+    /// Sell button fill. Darker than `priceDown` so white text passes 4.5:1 in both modes.
+    static let tradeSell = ColorAsset.tradeSell.color
 }

@@ -9,11 +9,13 @@
 //
 
 import SwiftUI
+import DesignSystem
 
 struct RootView: View {
 
     @Environment(\.appContainer) private var container
     @Environment(Router.self) private var router
+    @Environment(BannerCenter.self) private var banners
 
     var body: some View {
         let factory = ViewFactory(container: container)
@@ -25,10 +27,25 @@ struct RootView: View {
                     factory.root(for: tab)
                         .navigationDestination(for: Destination.self) { factory.view(for: $0) }
                 }
+                .modifier(TabContentFade())
                 .tag(tab)
                 .tabItem { Label(tab.title, systemImage: tab.systemImage) }
             }
         }
+        .bannerHost(banners)
+    }
+}
+
+/// Fades a tab's content in when it is selected, instead of the hard cut between tabs.
+/// Opacity only, so it is also the Reduce Motion behaviour.
+private struct TabContentFade: ViewModifier {
+    @State private var isVisible = false
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(isVisible ? 1 : 0)
+            .onAppear { withAnimation(.easeOut(duration: 0.2)) { isVisible = true } }
+            .onDisappear { isVisible = false }
     }
 }
 
