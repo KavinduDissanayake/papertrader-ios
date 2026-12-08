@@ -37,3 +37,10 @@ struct HistoryView: View {
         .onAppear { viewModel.load() }
     }
 }
+
+#Preview {
+    NavigationStack {
+        HistoryView(viewModel: HistoryViewModel(ledger: AppContainer.preview.ledger))
+    }
+    .withPreviewDependencies()
+}

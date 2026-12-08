@@ -57,3 +57,12 @@ struct PortfolioView: View {
         }
     }
 }
+
+#Preview {
+    let container = AppContainer.preview
+    NavigationStack {
+        PortfolioView(viewModel: PortfolioViewModel(wallet: container.ledger, market: container.marketStore,
+                                                    liveActivity: PositionLiveActivity()))
+    }
+    .withPreviewDependencies()
+}
