@@ -18,6 +18,7 @@
 //
 
 import Foundation
+import Domain
 
 public enum BinanceConfig {
 
@@ -26,6 +27,8 @@ public enum BinanceConfig {
         public static let primary = URL(string: "https://api.binance.com")!
         /// Market-data-only mirror; works in regions where the main API is blocked (HTTP 451).
         public static let mirror = URL(string: "https://data-api.binance.vision")!
+        /// WebSocket market streams.
+        public static let stream = URL(string: "wss://stream.binance.com:9443")!
     }
 
     public enum Path {
@@ -37,4 +40,13 @@ public enum BinanceConfig {
 
     /// Binance rejects `limit` above this for klines.
     public static let maxKlineLimit = 1000
+
+    /// Combined trade + kline stream, e.g. `/stream?streams=btcusdt@trade/btcusdt@kline_1m`.
+    public static func streamURL(interval: CandleInterval) -> URL {
+        let pair = symbol.lowercased()
+        var components = URLComponents(url: Host.stream, resolvingAgainstBaseURL: false)!
+        components.path = "/stream"
+        components.queryItems = [URLQueryItem(name: "streams", value: "\(pair)@trade/\(pair)@kline_\(interval.rawValue)")]
+        return components.url!
+    }
 }
