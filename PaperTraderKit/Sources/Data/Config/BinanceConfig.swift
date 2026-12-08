@@ -33,6 +33,7 @@ public enum BinanceConfig {
 
     public enum Path {
         public static let klines = "/api/v3/klines"
+        public static let tickerPrice = "/api/v3/ticker/price"
     }
 
     /// Brief: BTC/USD. Binance quotes the pair as USDT; the UI always shows USD.

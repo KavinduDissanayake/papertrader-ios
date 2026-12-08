@@ -67,4 +67,9 @@ public extension Endpoint {
         }
         return Endpoint(path: BinanceConfig.Path.klines, query: items)
     }
+
+    /// `GET /api/v3/ticker/price` — latest price of one symbol.
+    static func tickerPrice(symbol: String = BinanceConfig.symbol) -> Endpoint {
+        Endpoint(path: BinanceConfig.Path.tickerPrice, query: [URLQueryItem(name: "symbol", value: symbol)])
+    }
 }
