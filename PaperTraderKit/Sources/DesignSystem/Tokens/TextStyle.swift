@@ -68,6 +68,8 @@ public extension View {
 }
 
 #Preview("All text styles") {
+    // `let _ =` on purpose: `_ =` inside #Preview crashes the Swift compiler.
+    // swiftlint:disable:next redundant_discardable_let
     let _ = FontRegistry.registerAll()
     VStack(alignment: .leading, spacing: Spacing.sm) {
         Text("$97,412.50").textStyle(.priceHero)

@@ -14,6 +14,7 @@ import Domain
 struct BinancePriceStreamTests {
 
     static let trade = #"{"stream":"btcusdt@trade","data":{"e":"trade","p":"97412.50","T":1733650000000}}"#
+    // swiftlint:disable:next line_length
     static let kline = #"{"stream":"btcusdt@kline_1m","data":{"e":"kline","k":{"t":1733650000000,"T":1733650059999,"o":"97000","h":"97500","l":"96900","c":"97412.5","v":"12.3","x":false}}}"#
 
     @Test("parses a trade into a price tick")

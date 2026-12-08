@@ -1,0 +1,25 @@
+# SwiftLint for the whole repo. Run from the repo root: `swiftlint`
+included:
+  - PaperTrader
+  - PaperTraderKit/Sources
+  - PaperTraderKit/Tests
+excluded:
+  - PaperTraderKit/.build
+
+opt_in_rules:
+  - empty_count
+  - first_where
+  - implicitly_unwrapped_optional
+  - sorted_first_last
+
+disabled_rules:
+  - identifier_name   # Binance payload keys (e, p, T, k…) are single letters on purpose
+  - trailing_comma    # the code base uses trailing commas in multi-line lists for clean diffs
+
+line_length:
+  warning: 140
+  error: 200
+  ignores_comments: true
+
+analyzer_rules:
+  - unused_import   # run with `swiftlint analyze` (needs a build log)

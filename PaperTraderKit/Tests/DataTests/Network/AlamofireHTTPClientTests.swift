@@ -16,8 +16,8 @@ import Testing
 final class StubURLProtocol: URLProtocol, @unchecked Sendable {
     nonisolated(unsafe) static var handler: ((URLRequest) throws -> (HTTPURLResponse, Data))?
 
-    override class func canInit(with request: URLRequest) -> Bool { true }
-    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override static func canInit(with request: URLRequest) -> Bool { true }
+    override static func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
     override func startLoading() {
         do {
@@ -54,7 +54,7 @@ struct AlamofireHTTPClientTests {
     func success() async throws {
         respond(status: 200, body: #"{"ok":true}"#)
         let (data, response) = try await makeClient().data(for: URLRequest(url: url))
-        #expect(String(decoding: data, as: UTF8.self) == #"{"ok":true}"#)
+        #expect(String(bytes: data, encoding: .utf8) == #"{"ok":true}"#)
         #expect(response.statusCode == 200)
     }
 

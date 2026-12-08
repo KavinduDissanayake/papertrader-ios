@@ -42,7 +42,7 @@ private struct URLSessionWebSocketConnection: WebSocketConnection, @unchecked Se
         }
         switch message {
         case .string(let text): return text
-        case .data(let data): return String(decoding: data, as: UTF8.self)
+        case .data(let data): return String(bytes: data, encoding: .utf8) ?? ""   // non-UTF-8 frame: parser drops it
         @unknown default: return ""
         }
     }
