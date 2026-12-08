@@ -51,7 +51,8 @@ let package = Package(
         ),
         .testTarget(
             name: "DataTests",
-            dependencies: ["Data", "Domain"]
+            dependencies: ["Data", "Domain"],
+            resources: [.copy("Fixtures")]
         ),
 
         // MARK: - DesignSystem (SwiftUI components) → no dependency on Data
