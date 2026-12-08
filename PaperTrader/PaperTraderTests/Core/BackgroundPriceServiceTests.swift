@@ -13,6 +13,7 @@ import Testing
 import Domain
 @testable import PaperTrader
 
+@MainActor
 @Suite("Background price refresh")
 struct BackgroundPriceServiceTests {
 

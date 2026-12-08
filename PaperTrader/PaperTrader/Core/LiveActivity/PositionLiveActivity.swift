@@ -8,7 +8,7 @@
 //  Screen and in the Dynamic Island. The widget extension draws it.
 //
 
-import ActivityKit
+@preconcurrency import ActivityKit   // Activity is not marked Sendable in the SDK
 import Foundation
 import Domain
 import DesignSystem
