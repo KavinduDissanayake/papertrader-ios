@@ -29,7 +29,7 @@ struct AppDependenciesModifier: ViewModifier {
         _container = State(initialValue: container)
         _router = State(initialValue: router)
         let actions = DefaultPortfolioActions(wallet: container.ledger, market: container.marketStore,
-                                              liveActivity: PositionLiveActivity())
+                                              liveActivity: PositionLiveActivity(pushSync: .configured()))
         _portfolio = State(initialValue: PortfolioViewModel(actions: actions))
         self.startsLiveActivity = startsLiveActivity
     }

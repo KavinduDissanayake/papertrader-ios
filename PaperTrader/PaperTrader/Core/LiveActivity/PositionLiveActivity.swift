@@ -20,6 +20,14 @@ final class PositionLiveActivity: LiveActivityControlling {
     private let staleAfter: TimeInterval = 60
     /// Picks up an activity that survived an app relaunch, so the toggle and updates keep working.
     private var activity = Activity<PositionActivityAttributes>.activities.first
+    /// Sends the push token and wallet to the relay; `nil` while no relay is configured.
+    private let pushSync: LiveActivityPushSync?
+    private var tokenTask: Task<Void, Never>?
+
+    init(pushSync: LiveActivityPushSync? = nil) {
+        self.pushSync = pushSync
+        if let activity { observePushToken(of: activity) }
+    }
 
     var isAvailable: Bool { ActivityAuthorizationInfo().areActivitiesEnabled }
     /// False once the user swipes the activity away on the Lock Screen, so the switch can show it and restart it.
@@ -27,16 +35,33 @@ final class PositionLiveActivity: LiveActivityControlling {
 
     func start(_ snapshot: PortfolioSnapshot) async throws {
         guard !isActive else { return }
-        activity = try Activity.request(attributes: PositionActivityAttributes(), content: content(snapshot))
+        // A push token only when a relay can use it; otherwise the app alone updates the activity.
+        let activity = try Activity.request(attributes: PositionActivityAttributes(), content: content(snapshot),
+                                            pushType: pushSync == nil ? nil : .token)
+        self.activity = activity
+        observePushToken(of: activity)
+        await pushSync?.snapshotChanged(snapshot)
     }
 
     func update(_ snapshot: PortfolioSnapshot) async {
         await activity?.update(content(snapshot))
+        await pushSync?.snapshotChanged(snapshot)
     }
 
     func end() async {
+        tokenTask?.cancel()
         await activity?.end(nil, dismissalPolicy: .immediate)
         activity = nil
+        await pushSync?.ended()
+    }
+
+    /// The token arrives shortly after `request` and can rotate; the relay needs the current one.
+    private func observePushToken(of activity: Activity<PositionActivityAttributes>) {
+        guard let pushSync else { return }
+        tokenTask?.cancel()
+        tokenTask = Task {
+            for await token in activity.pushTokenUpdates { await pushSync.tokenChanged(token) }
+        }
     }
 
     private func content(_ snapshot: PortfolioSnapshot) -> ActivityContent<PortfolioSnapshot> {

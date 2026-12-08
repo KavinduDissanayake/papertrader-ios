@@ -8,6 +8,10 @@
 	</array>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
+	<key>NSSupportsLiveActivitiesFrequentUpdates</key>
+	<true/>
+	<key>PTLiveActivityRelayURL</key>
+	<string>$(LIVE_ACTIVITY_RELAY_URL)</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
