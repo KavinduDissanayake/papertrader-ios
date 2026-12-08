@@ -30,7 +30,7 @@ struct MarketViewModelTests {
             .connection(.connected), Self.tick(100), Self.tick(101), .candle(Self.candle(2, close: 101)),
         ]
         let vm = MarketViewModel(candles: FakeCandles([Self.candle(1, close: 99), Self.candle(2, close: 100)]),
-                                 events: { _ in AsyncStream { c in events.forEach { c.yield($0) } } })
+                                 events: { _ in AsyncStream { c in events.forEach { c.yield($0) } } }, cache: .noCache)
 
         vm.start()
         await waitUntil { vm.lastTick?.price == 101 && vm.candles.count == 2 && vm.candles.last?.close == 101 }
@@ -44,7 +44,7 @@ struct MarketViewModelTests {
     func backfillsAfterReconnect() async {
         let candles = FakeCandles([Self.candle(1, close: 99)])
         let (stream, feed) = AsyncStream.makeStream(of: MarketEvent.self)
-        let vm = MarketViewModel(candles: candles, events: { _ in stream })
+        let vm = MarketViewModel(candles: candles, events: { _ in stream }, cache: .noCache)
 
         vm.start()
         feed.yield(.connection(.connected))
@@ -56,9 +56,26 @@ struct MarketViewModelTests {
         await waitUntil { candles.calls.value == 2 }
     }
 
+    @Test("pause saves the chart; the next start shows it before REST answers")
+    func cacheRoundTrip() async {
+        let cache = CandleCache(directory: FileManager.default.temporaryDirectory
+            .appending(path: UUID().uuidString, directoryHint: .isDirectory))
+        try? FileManager.default.createDirectory(at: cache.directory, withIntermediateDirectories: true)
+        let first = MarketViewModel(candles: FakeCandles([Self.candle(1, close: 99)]),
+                                    events: { _ in AsyncStream { _ in } }, cache: cache)
+        first.start()
+        await waitUntil { first.candles.count == 1 }
+        first.pause()
+
+        let offline = MarketViewModel(candles: FakeCandles(error: .offline),
+                                      events: { _ in AsyncStream { _ in } }, cache: cache)
+        offline.start()
+        #expect(offline.candles.map(\.close) == [99])
+    }
+
     @Test("merge keeps one candle per open time, oldest first")
     func mergeDedupes() {
-        let vm = MarketViewModel(candles: FakeCandles([]), events: { _ in AsyncStream { _ in } })
+        let vm = MarketViewModel(candles: FakeCandles([]), events: { _ in AsyncStream { _ in } }, cache: .noCache)
         vm.merge([Self.candle(2, close: 1), Self.candle(1, close: 1)])
         vm.merge([Self.candle(2, close: 5), Self.candle(3, close: 6)])
 
@@ -67,7 +84,8 @@ struct MarketViewModelTests {
 
     @Test("history failure is reported on loadCandles")
     func loadFails() async {
-        let vm = MarketViewModel(candles: FakeCandles(error: .offline), events: { _ in AsyncStream { _ in } })
+        let vm = MarketViewModel(candles: FakeCandles(error: .offline), events: { _ in AsyncStream { _ in } },
+                                 cache: .noCache)
         vm.start()
         await waitUntil { vm.error(for: .loadCandles) != nil }
         #expect(vm.candles.isEmpty)
@@ -99,4 +117,9 @@ private struct FakeCandles: CandleProviding {
 
 private final class Counter: @unchecked Sendable {
     var value = 0   // only touched from the test's main actor and the awaited fake
+}
+
+private extension CandleCache {
+    /// Reads nothing and drops writes, so tests never see a chart cached by a simulator run.
+    static let noCache = CandleCache(directory: URL(filePath: "/nonexistent"))
 }

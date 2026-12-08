@@ -29,7 +29,7 @@ public struct PriceLabel: View {
         Text(formatter.usd(price))
             .font(font)
             .foregroundStyle(tint)
-            .contentTransition(.numericText(value: NSDecimalNumber(decimal: price).doubleValue))
+            .contentTransition(.numericText(value: price.doubleValue))
             .animation(.easeOut(duration: 0.25), value: price)
             .accessibilityLabel("Price \(formatter.usd(price))")
     }

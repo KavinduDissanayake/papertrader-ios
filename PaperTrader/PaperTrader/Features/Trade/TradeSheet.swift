@@ -17,9 +17,6 @@ struct TradeSheet: View {
     @State private var viewModel: TradeViewModel
     @Environment(\.dismiss) private var dismiss
 
-    private let usd = PriceFormatter()
-    private let btc = BTCFormatter()
-
     init(viewModel: TradeViewModel) {
         _viewModel = State(initialValue: viewModel)
     }
@@ -28,7 +25,7 @@ struct TradeSheet: View {
         NavigationStack {
             Group {
                 if let trade = viewModel.executedTrade {
-                    filled(trade)
+                    TradeFilledView(trade: trade) { dismiss() }
                 } else {
                     form
                 }
@@ -45,7 +42,7 @@ struct TradeSheet: View {
 
     private var form: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            balances
+            WalletBalancesRow(wallet: viewModel.wallet)
 
             Picker("Unit", selection: $viewModel.unit) {
                 ForEach(TradeViewModel.Unit.allCases) { Text($0.rawValue).tag($0) }
@@ -57,7 +54,8 @@ struct TradeSheet: View {
 
             PercentChips(onSelect: viewModel.selectPercent)
 
-            estimateRow
+            OrderEstimateRow(estimate: viewModel.estimate, isUSDAmount: viewModel.unit == .usd,
+                             price: viewModel.price)
 
             Spacer()
 
@@ -75,54 +73,5 @@ struct TradeSheet: View {
             .tint(viewModel.side == .buy ? Color.priceUp : Color.priceDown)
             .disabled(!viewModel.canConfirm)
         }
-    }
-
-    private var balances: some View {
-        HStack {
-            if let wallet = viewModel.wallet {
-                Label(usd.usd(wallet.usd), systemImage: "dollarsign.circle")
-                Spacer()
-                Label(btc.btc(wallet.btc), systemImage: "bitcoinsign.circle")
-            } else {
-                ProgressView()
-            }
-        }
-        .font(.priceCaption)
-        .foregroundStyle(.secondary)
-    }
-
-    private var estimateRow: some View {
-        HStack {
-            Text("≈").foregroundStyle(.secondary)
-            if let estimate = viewModel.estimate {
-                Text(viewModel.unit == .usd ? btc.btc(estimate) : usd.usd(estimate))
-            } else {
-                Text("—")
-            }
-            Spacer()
-            if let price = viewModel.price {
-                Text("@ \(usd.usd(price))").foregroundStyle(.secondary)
-            }
-        }
-        .font(.priceBody)
-        .accessibilityElement(children: .combine)
-    }
-
-    private func filled(_ trade: Trade) -> some View {
-        VStack(spacing: Spacing.md) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 56))
-                .foregroundStyle(Color.priceUp)
-            Text(trade.side == .buy ? "Bought \(btc.btc(trade.btcAmount))" : "Sold \(btc.btc(trade.btcAmount))")
-                .textStyle(.title)
-            Text("for \(usd.usd(trade.usdAmount)) at \(usd.usd(trade.price))")
-                .textStyle(.body)
-            Spacer()
-            Button("Done") { dismiss() }
-                .buttonStyle(.borderedProminent)
-                .frame(maxWidth: .infinity)
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .contain)
     }
 }

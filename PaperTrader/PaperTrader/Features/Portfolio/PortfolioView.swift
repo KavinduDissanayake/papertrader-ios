@@ -15,7 +15,6 @@ struct PortfolioView: View {
     @State private var isConfirmingReset = false
 
     private let usd = PriceFormatter()
-    private let btc = BTCFormatter()
 
     init(viewModel: PortfolioViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -27,17 +26,10 @@ struct PortfolioView: View {
                 Text(viewModel.totalValue.map(usd.usd) ?? "—")
                     .font(.priceHero)
                 if let pnl = viewModel.profitAndLoss {
-                    Text((pnl >= 0 ? "+" : "−") + usd.usd(abs(pnl)))
-                        .font(.priceBody)
-                        .foregroundStyle(pnl >= 0 ? Color.priceUp : Color.priceDown)
-                        .accessibilityLabel("Profit and loss \(pnl >= 0 ? "up" : "down") \(usd.usd(abs(pnl)))")
+                    ProfitLossLabel(amount: pnl)
                 }
             }
-            Section("Balances") {
-                LabeledContent("USD", value: viewModel.wallet.map { usd.usd($0.usd) } ?? "—")
-                LabeledContent("BTC", value: viewModel.wallet.map { btc.btc($0.btc) } ?? "—")
-                LabeledContent("BTC price", value: viewModel.price.map(usd.usd) ?? "Waiting for price")
-            }
+            BalancesSection(wallet: viewModel.wallet, price: viewModel.price)
             Section {
                 Button("Reset account", role: .destructive) { isConfirmingReset = true }
                     .disabled(viewModel.isLoading(for: .reset))

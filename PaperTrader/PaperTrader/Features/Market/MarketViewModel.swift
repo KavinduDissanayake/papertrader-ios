@@ -37,19 +37,27 @@ final class MarketViewModel: BaseViewModel<MarketActionId> {
 
     @ObservationIgnored private let candleProvider: any CandleProviding
     @ObservationIgnored private let events: @Sendable (CandleInterval) -> AsyncStream<MarketEvent>
+    @ObservationIgnored private let cache: CandleCache
     @ObservationIgnored private let maxCandles = 500
 
     init(candles: any CandleProviding,
-         events: @escaping @Sendable (CandleInterval) -> AsyncStream<MarketEvent>) {
+         events: @escaping @Sendable (CandleInterval) -> AsyncStream<MarketEvent>,
+         cache: CandleCache = CandleCache()) {
         self.candleProvider = candles
         self.events = events
+        self.cache = cache
         super.init()
     }
 
     /// Loads history and opens the live feed for the current interval.
     func start() {
+        candles = cache.load(interval)   // cached chart first; REST merges over it
+        resume()
+    }
+
+    /// Reopens the feed and backfills history without clearing the chart.
+    func resume() {
         let interval = self.interval, events = self.events
-        candles = []
         loadCandles()
         // shortcut: every tick re-renders; add a ~150 ms throttle if the price label stutters in volatile markets.
         bind(.streamMarket,
@@ -59,6 +67,12 @@ final class MarketViewModel: BaseViewModel<MarketActionId> {
     }
 
     func retry() { start() }
+
+    /// App went to background: close the socket and keep the chart for next launch.
+    func pause() {
+        cancel(.streamMarket)
+        cache.save(candles, for: interval)
+    }
 
     /// Fetches history and merges it in, so it also fills candles missed while the socket was down.
     private func loadCandles() {

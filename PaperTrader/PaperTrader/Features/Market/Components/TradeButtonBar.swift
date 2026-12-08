@@ -1,0 +1,40 @@
+//
+//  TradeButtonBar.swift
+//  PaperTrader
+//
+//  Created by Kavindu Dissanayake on 2026-12-08.
+//
+//  Buy / Sell bar pinned above the tab bar.
+//
+
+import SwiftUI
+import Domain
+import DesignSystem
+
+struct TradeButtonBar: View {
+    let isEnabled: Bool
+    let onTrade: (OrderSide) -> Void
+
+    var body: some View {
+        HStack(spacing: Spacing.md) {
+            button(.buy, title: "Buy", tint: .priceUp)
+            button(.sell, title: "Sell", tint: .priceDown)
+        }
+        .disabled(!isEnabled)
+        .padding(.horizontal, Spacing.md)
+        .padding(.top, Spacing.sm)
+        .padding(.bottom, Spacing.md)   // breathing room above the floating tab bar
+        .background(.bar)
+    }
+
+    private func button(_ side: OrderSide, title: String, tint: Color) -> some View {
+        Button { onTrade(side) } label: {
+            Text(title).frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(tint)
+    }
+}
+
+#Preview("Enabled") { TradeButtonBar(isEnabled: true) { _ in } }
+#Preview("Disabled") { TradeButtonBar(isEnabled: false) { _ in } }

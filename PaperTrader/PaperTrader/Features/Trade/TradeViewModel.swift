@@ -12,6 +12,7 @@
 import Foundation
 import Observation
 import Domain
+import DesignSystem
 
 nonisolated enum TradeActionId: ActionIdType {
     case loadWallet
@@ -37,6 +38,7 @@ final class TradeViewModel: BaseViewModel<TradeActionId> {
     @ObservationIgnored private let walletRepository: any WalletRepository
     @ObservationIgnored private let orders: any OrderPlacing
     @ObservationIgnored private let engine = TradingEngine()
+    @ObservationIgnored private let inputFormatter = AmountInputFormatter()
 
     init(side: OrderSide,
          livePrice: @escaping @MainActor () -> Decimal?,
@@ -89,8 +91,8 @@ final class TradeViewModel: BaseViewModel<TradeActionId> {
     func selectPercent(_ fraction: Decimal) {
         guard let wallet else { return }
         switch engine.amount(fraction: fraction, side: side, wallet: wallet) {
-        case .usd(let value): unit = .usd; amountText = Self.format(value)
-        case .btc(let value): unit = .btc; amountText = Self.format(value)
+        case .usd(let value): unit = .usd; amountText = inputFormatter.string(value)
+        case .btc(let value): unit = .btc; amountText = inputFormatter.string(value)
         }
     }
 
@@ -104,14 +106,5 @@ final class TradeViewModel: BaseViewModel<TradeActionId> {
                      self?.executedTrade = trade
                      self?.wallet = trade.walletAfter
                  })
-    }
-
-    /// Writes a number back into the field in the user's decimal format, without grouping.
-    private static func format(_ value: Decimal) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.usesGroupingSeparator = false
-        formatter.maximumFractionDigits = 8
-        return formatter.string(from: value as NSDecimalNumber) ?? "\(value)"
     }
 }
