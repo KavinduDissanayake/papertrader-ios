@@ -21,4 +21,6 @@ public enum Radius {
     public static let card: CGFloat = 16
     public static let control: CGFloat = 12
     public static let pill: CGFloat = 999
+    /// Matches an inset-grouped `List` section on iOS 26, so cards and list screens look alike.
+    public static let groupedCard: CGFloat = 26
 }
