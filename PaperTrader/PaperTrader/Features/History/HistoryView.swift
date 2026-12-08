@@ -18,7 +18,15 @@ struct HistoryView: View {
     }
 
     var body: some View {
-        List(viewModel.trades) { TradeRow(trade: $0) }
+        List {
+            ForEach(viewModel.days, id: \.day) { day in
+                Section {
+                    ForEach(day.trades) { TradeRow(trade: $0) }
+                } header: {
+                    Text(day.day, format: .dateTime.weekday(.wide).day().month(.wide))
+                }
+            }
+        }
         .overlay {
             if viewModel.trades.isEmpty, !viewModel.isLoading(for: .loadTrades) {
                 ContentUnavailableView("history_empty_title", systemImage: "clock.arrow.circlepath",

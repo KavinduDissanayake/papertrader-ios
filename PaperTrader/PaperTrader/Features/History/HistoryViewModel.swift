@@ -26,6 +26,14 @@ final class HistoryViewModel: BaseViewModel<HistoryActionId> {
         super.init()
     }
 
+    /// Trades grouped by calendar day, newest day and newest trade first.
+    var days: [(day: Date, trades: [Trade])] {
+        let calendar = Calendar.current
+        return Dictionary(grouping: trades) { calendar.startOfDay(for: $0.executedAt) }
+            .map { (day: $0.key, trades: $0.value) }
+            .sorted { $0.day > $1.day }
+    }
+
     /// Newest first.
     func load() {
         let ledger = self.ledger

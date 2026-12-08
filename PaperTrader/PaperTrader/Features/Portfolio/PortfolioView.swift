@@ -25,8 +25,8 @@ struct PortfolioView: View {
             Section("portfolio_total_value") {
                 Text(viewModel.totalValue.map(usd.usd) ?? "—")
                     .font(.priceHero)
-                if let pnl = viewModel.profitAndLoss {
-                    ProfitLossLabel(amount: pnl)
+                if let pnl = viewModel.profitAndLoss, let fraction = viewModel.profitAndLossFraction {
+                    ProfitLossLabel(amount: pnl, fraction: fraction)
                 }
             }
             BalancesSection(wallet: viewModel.wallet, price: viewModel.price)

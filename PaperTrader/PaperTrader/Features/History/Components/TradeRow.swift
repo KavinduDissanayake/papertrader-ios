@@ -17,12 +17,16 @@ struct TradeRow: View {
     private let btc = BTCFormatter()
 
     var body: some View {
-        HStack {
+        HStack(spacing: Spacing.md) {
+            Image(systemName: trade.side == .buy ? "arrow.down.left.circle.fill" : "arrow.up.right.circle.fill")
+                .font(.title2)
+                .foregroundStyle(trade.side == .buy ? Color.priceUp : Color.priceDown)
+                .accessibilityHidden(true)
             VStack(alignment: .leading) {
                 Text(trade.side == .buy ? "history_side_buy" : "history_side_sell")
                     .foregroundStyle(trade.side == .buy ? Color.priceUp : Color.priceDown)
                     .font(.headline)
-                Text(trade.executedAt, format: .dateTime.day().month().hour().minute().second())
+                Text(trade.executedAt, format: .dateTime.hour().minute().second())
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

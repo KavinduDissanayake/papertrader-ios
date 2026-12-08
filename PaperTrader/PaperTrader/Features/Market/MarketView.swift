@@ -78,7 +78,8 @@ struct MarketView: View {
                 .opacity(viewModel.isLoading(for: .loadCandles) ? 1 : 0)
         } else {
             CandlestickChart(candles: viewModel.candles)
-                .frame(minHeight: 280)
+                // Fill most of the screen instead of leaving a gap above the trade bar; 280 pt floor for small phones.
+                .containerRelativeFrame(.vertical) { height, _ in max(280, height * 0.66) }
         }
     }
 

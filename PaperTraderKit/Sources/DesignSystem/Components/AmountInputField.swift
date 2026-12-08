@@ -15,11 +15,14 @@ public struct AmountInputField: View {
     @Binding private var text: String
     private let unit: String
     private let error: String?
+    private let focusOnAppear: Bool
+    @FocusState private var isFocused: Bool
 
-    public init(text: Binding<String>, unit: String, error: String? = nil) {
+    public init(text: Binding<String>, unit: String, error: String? = nil, focusOnAppear: Bool = false) {
         _text = text
         self.unit = unit
         self.error = error
+        self.focusOnAppear = focusOnAppear
     }
 
     public var body: some View {
@@ -27,6 +30,7 @@ public struct AmountInputField: View {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                 TextField("0", text: $text)
                     .keyboardType(.decimalPad)
+                    .focused($isFocused)
                     .font(.priceHero)
                     .minimumScaleFactor(0.5)
                     .accessibilityLabel(String(localized: "amount_accessibility \(unit)", bundle: .module))
@@ -48,6 +52,7 @@ public struct AmountInputField: View {
                     .accessibilityLabel(String(localized: "amount_error_accessibility \(error)", bundle: .module))
             }
         }
+        .onAppear { if focusOnAppear { isFocused = true } }
     }
 }
 

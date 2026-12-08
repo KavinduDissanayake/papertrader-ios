@@ -42,6 +42,11 @@ final class PortfolioViewModel: BaseViewModel<PortfolioActionId> {
         totalValue.map { $0 - Wallet.initial.totalValue(at: 0) }
     }
 
+    /// P&L as a fraction of the starting balance: 0.0125 = +1.25 %.
+    var profitAndLossFraction: Decimal? {
+        profitAndLoss.map { $0 / Wallet.initialUSD }
+    }
+
     func load() {
         let repository = walletRepository
         dispatch(.loadWallet, work: { try await repository.wallet() },

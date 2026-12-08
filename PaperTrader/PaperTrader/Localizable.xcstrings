@@ -241,6 +241,18 @@
         }
       }
     },
+    "portfolio_pnl_value %@ %@": {
+      "comment": "Profit and loss line. %1$@ = signed USD change, %2$@ = signed percent of the starting balance.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
     "portfolio_reset_button": {
       "comment": "Destructive button that starts the account reset.",
       "extractionState": "manual",

@@ -52,6 +52,7 @@ struct PortfolioHistoryTests {
         await waitUntil { vm.trades.count == 2 }
 
         #expect(vm.trades.map(\.side) == [.sell, .buy])
+        #expect(vm.days.count == 1)   // both trades are on 1 Jan 1970
     }
 
     private func waitUntil(_ condition: @MainActor () -> Bool) async {

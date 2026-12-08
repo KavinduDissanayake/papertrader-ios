@@ -12,10 +12,16 @@ import DesignSystem
 
 struct ProfitLossLabel: View {
     let amount: Decimal
+    /// Change against the starting balance, 0.0125 = +1.25 %.
+    let fraction: Decimal
     private let usd = PriceFormatter()
 
     var body: some View {
-        Text(usd.signedUSD(amount))
+        Label {
+            Text("portfolio_pnl_value \(usd.signedUSD(amount)) \(usd.percent(fraction))")
+        } icon: {
+            Image(systemName: amount >= 0 ? "arrow.up.right" : "arrow.down.right")
+        }
             .font(.priceBody)
             .foregroundStyle(amount >= 0 ? Color.priceUp : Color.priceDown)
             .accessibilityLabel(amount >= 0 ? "portfolio_pnl_up_accessibility \(usd.usd(abs(amount)))"
@@ -23,5 +29,5 @@ struct ProfitLossLabel: View {
     }
 }
 
-#Preview("Profit") { ProfitLossLabel(amount: 1_250.4) }
-#Preview("Loss") { ProfitLossLabel(amount: -7.96) }
+#Preview("Profit") { ProfitLossLabel(amount: 1_250.4, fraction: 0.125) }
+#Preview("Loss") { ProfitLossLabel(amount: -7.96, fraction: -0.0008) }
