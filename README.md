@@ -13,7 +13,7 @@ the device. No account, no backend, no real money.
 ## Open and run
 
 Requirements: **Xcode 27** (the project uses the Xcode 27 project format), Swift 6 language mode,
-deployment target **iOS 17.0**. It has been run on the iOS 27.2 simulator only.
+deployment target **iOS 17.0**. It has been run on the iOS 27.2 iPhone and iPad simulators, not on a physical device.
 
 1. Open `PaperTrader/PaperTrader.xcodeproj` in Xcode.
 2. Pick the **PaperTrader** scheme and an iPhone simulator.
@@ -54,6 +54,10 @@ Details: [overview](docs/architecture/README.md) · [action-driven MVVM](docs/ar
 | Stale price (over 5 s old) | Trading is blocked; the pill says "Price stale" |
 | Binance closes the socket (24 h limit) | Reconnects silently |
 | REST host blocked (HTTP 451) | Falls back to the `data-api.binance.vision` mirror |
+| Stream host blocked or down | Switches to the `data-stream.binance.vision` mirror and stays on the host that works |
+| Rate limited (HTTP 429 or 418) | Waits for `Retry-After` when it is 10 s or less and tries once more; a longer wait is shown as an error |
+| Many trades per second | The price label updates at most once every 150 ms and always ends on the newest price; orders use the newest price |
+| Saved wallet cannot be opened | The app runs on a temporary wallet and an alert says this session's trades will not be saved |
 | Malformed stream message | Skipped; the stream continues |
 | Zero, invalid or too-large amount | Button disabled, reason shown inline before the tap |
 | Double tap on confirm | One order: the view model ignores a second tap, and the use case is serialized |
@@ -65,12 +69,6 @@ Details: [overview](docs/architecture/README.md) · [action-driven MVVM](docs/ar
 - **Alamofire** is the only external dependency. It sits behind the `HTTPClient` protocol in one file,
   and its event monitor drives the request logging. `URLSession` would do the single GET just as well;
   swapping it is a one-file change.
-- **No tick throttle.** Every trade event updates the price label. 10,000 events are applied in about
-  0.3 s in the performance test, so it has not been needed; a 100 to 250 ms throttle is the next step
-  for very volatile markets.
-- **`Retry-After`** on HTTP 429 and 418 is parsed into the error but not waited on automatically; the
-  user sees the error and retries.
-- **WebSocket host** has no fallback for regions where `stream.binance.com` is blocked.
 - **Live Activity in the background** uses a demo-only keep-alive; see Background refresh below.
 - **UI test** uses the live Binance feed and is skipped when there is no network.
 
@@ -80,11 +78,11 @@ Every test has a `// Why:` comment above it that says what it protects.
 
 | Layer | Where | Count | What it covers |
 |---|---|---|---|
-| Unit (package) | `PaperTraderKit/Tests` | 87 | Trading engine and rounding, validation rules, use cases, DTO decoding, price-stream reconnects, persistence, formatters, logging |
+| Unit (package) | `PaperTraderKit/Tests` | 90 | Trading engine and rounding, validation rules, use cases, DTO decoding, price-stream reconnects, persistence, formatters, logging |
 | Integration (package) | `PaperTraderKit/Tests/DataTests/Integration` | 4 | Socket → price stream → market store → order → ledger on disk, wired with the real types and a fake socket |
-| Unit (app) | `PaperTrader/PaperTraderTests` | 50 | View models, Live Activity service, background refresh |
+| Unit (app) | `PaperTrader/PaperTraderTests` | 51 | View models, Live Activity service, background refresh |
 | Performance (app) | `MarketViewModelTests` | 1 | 10,000 live events through the Market view model |
-| UI (app) | `PaperTrader/PaperTraderUITests` | 5 | Four end-to-end flows on the real screens, plus launch time |
+| UI (app) | `PaperTrader/PaperTraderUITests` | 5 | Four end-to-end flows on the real screens, plus launch time; pass on the iPhone and iPad simulators |
 
 Integration tests:
 
