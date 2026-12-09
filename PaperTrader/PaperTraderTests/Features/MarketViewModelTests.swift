@@ -61,6 +61,27 @@ struct MarketViewModelTests {
         #expect(vm.displayPrice == 101)
     }
 
+    // Why: Binance sends many trades a second; the label should redraw a few times a second, and must
+    // still end on the newest price rather than the one that happened to arrive first.
+    @Test("throttles price ticks and ends on the newest one")
+    func throttlesTicks() async {
+        let (stream, feed) = AsyncStream.makeStream(of: MarketEvent.self)
+        let vm = MarketViewModel(candles: FakeCandles([]), events: { _ in stream }, cache: .noCache,
+                                 tickInterval: .milliseconds(300))
+        func tick(_ price: Decimal) -> MarketEvent { .price(PriceTick(price: price, tradeTime: .now, receivedAt: .now)) }
+
+        vm.start()
+        feed.yield(tick(100))
+        await waitUntil { vm.lastTick?.price == 100 }
+        feed.yield(tick(99))
+        feed.yield(tick(102))
+        for _ in 0..<20 { await Task.yield() }
+        #expect(vm.lastTick?.price == 100)   // still inside the gap: nothing new on screen yet
+
+        await waitUntil { vm.lastTick?.price == 102 }
+        #expect(vm.direction == .up)
+    }
+
     @Test("backfills history after the socket reconnects")
     func backfillsAfterReconnect() async {
         let candles = FakeCandles([Self.candle(1, close: 99)])
@@ -144,8 +165,10 @@ private extension MarketViewModel {
     /// The real actions over fake history and feed, so each test reads like the screen's own wiring.
     convenience init(candles: some CandleProviding,
                      events: @escaping @Sendable (CandleInterval) -> AsyncStream<MarketEvent>,
-                     cache: CandleCache) {
-        self.init(actions: DefaultMarketActions(candles: candles, events: events, cache: cache))
+                     cache: CandleCache,
+                     tickInterval: Duration = .zero) {
+        self.init(actions: DefaultMarketActions(candles: candles, events: events, cache: cache),
+                  tickInterval: tickInterval)
     }
 }
 

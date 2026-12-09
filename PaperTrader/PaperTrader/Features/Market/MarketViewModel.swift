@@ -47,9 +47,15 @@ final class MarketViewModel: BaseViewModel<MarketActionId> {
 
     @ObservationIgnored private let actions: any MarketActions
     @ObservationIgnored private let maxCandles = 500
+    @ObservationIgnored private let tickInterval: Duration
+    @ObservationIgnored private var pendingTick: PriceTick?
+    @ObservationIgnored private var throttleTask: Task<Void, Never>?
 
-    init(actions: any MarketActions) {
+    /// - Parameter tickInterval: shortest gap between two price updates on screen. Binance sends many trades
+    ///   a second; the label only needs a few. Orders still use the newest price, which `MarketStore` keeps.
+    init(actions: any MarketActions, tickInterval: Duration = .milliseconds(150)) {
         self.actions = actions
+        self.tickInterval = tickInterval
         super.init()
     }
 
@@ -63,7 +69,6 @@ final class MarketViewModel: BaseViewModel<MarketActionId> {
     func resume() {
         let interval = self.interval, actions = self.actions
         loadCandles()
-        // shortcut: every tick re-renders; add a ~150 ms throttle if the price label stutters in volatile markets.
         bind(.streamMarket,
              stream: { actions.events(interval: interval) },
              onElement: { [weak self] in self?.handle($0) },
@@ -89,10 +94,7 @@ final class MarketViewModel: BaseViewModel<MarketActionId> {
     private func handle(_ event: MarketEvent) {
         switch event {
         case .price(let tick):
-            if let old = lastTick?.price {
-                direction = tick.price > old ? .up : (tick.price < old ? .down : .flat)
-            }
-            lastTick = tick
+            receive(tick)
         case .candle(let candle):
             merge([candle])
         case .connection(let state):
@@ -101,6 +103,26 @@ final class MarketViewModel: BaseViewModel<MarketActionId> {
                 loadCandles()
             }
             connection = state
+        }
+    }
+
+    /// Shows the first tick at once, then at most one per `tickInterval`. The newest tick held back during
+    /// the gap is shown when it ends, so the label never rests on an old price.
+    private func receive(_ tick: PriceTick) {
+        guard throttleTask == nil else { pendingTick = tick; return }
+        if let old = lastTick?.price {
+            direction = tick.price > old ? .up : (tick.price < old ? .down : .flat)
+        }
+        lastTick = tick
+        guard tickInterval > .zero else { return }
+        throttleTask = Task { [weak self, tickInterval] in
+            try? await Task.sleep(for: tickInterval)
+            guard let self else { return }
+            throttleTask = nil
+            if let pending = pendingTick {
+                pendingTick = nil
+                receive(pending)
+            }
         }
     }
 
