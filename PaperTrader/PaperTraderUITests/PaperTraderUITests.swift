@@ -25,10 +25,10 @@ final class PaperTraderUITests: XCTestCase {
     func testFreshAccountStartsWithTenThousandAndNoTrades() {
         let app = launch()
 
-        app.tabBars.buttons["Portfolio"].tap()
+        tab("Portfolio", in: app).tap()
         XCTAssertTrue(app.staticTexts["$10,000.00"].waitForExistence(timeout: 5))
 
-        app.tabBars.buttons["History"].tap()
+        tab("History", in: app).tap()
         XCTAssertTrue(app.staticTexts["No trades yet"].waitForExistence(timeout: 5))
     }
 
@@ -39,7 +39,7 @@ final class PaperTraderUITests: XCTestCase {
         let app = launch()
         try buyQuarter(app)
 
-        app.tabBars.buttons["History"].tap()
+        tab("History", in: app).tap()
         XCTAssertTrue(app.staticTexts["Buy"].waitForExistence(timeout: 5))
         XCTAssertTrue(text(in: app, containing: "$2,500.00").exists)
     }
@@ -52,16 +52,15 @@ final class PaperTraderUITests: XCTestCase {
         try buyQuarter(app)
 
         app.buttons["Sell BTC"].tap()
-        app.buttons["Max"].tap()
-        app.buttons["Sell at market"].tap()
+        fillAndConfirm(app, chip: "Max", confirm: "Sell at market")
         XCTAssertTrue(text(in: app, startingWith: "Sold").waitForExistence(timeout: 5))
         app.buttons["Done"].tap()
 
-        app.tabBars.buttons["History"].tap()
+        tab("History", in: app).tap()
         XCTAssertTrue(app.staticTexts["Sell"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Buy"].exists)
 
-        app.tabBars.buttons["Portfolio"].tap()
+        tab("Portfolio", in: app).tap()
         XCTAssertTrue(text(in: app, containing: "0.00 BTC").waitForExistence(timeout: 5))
     }
 
@@ -72,13 +71,13 @@ final class PaperTraderUITests: XCTestCase {
         let app = launch()
         try buyQuarter(app)
 
-        app.tabBars.buttons["Portfolio"].tap()
+        tab("Portfolio", in: app).tap()
         XCTAssertTrue(text(in: app, containing: "USD, $7,500.00").waitForExistence(timeout: 5))
         app.buttons["Reset account"].tap()
         app.buttons["Reset"].tap()
         XCTAssertTrue(text(in: app, containing: "USD, $10,000.00").waitForExistence(timeout: 5))
 
-        app.tabBars.buttons["History"].tap()
+        tab("History", in: app).tap()
         XCTAssertTrue(app.staticTexts["No trades yet"].waitForExistence(timeout: 5))
     }
 
@@ -111,6 +110,32 @@ final class PaperTraderUITests: XCTestCase {
         return app
     }
 
+    /// iPhone shows the tabs in a bottom tab bar; iPad shows them as plain buttons at the top.
+    @MainActor
+    private func tab(_ name: String, in app: XCUIApplication) -> XCUIElement {
+        let inTabBar = app.tabBars.buttons[name]
+        let button = inTabBar.exists ? inTabBar : app.buttons[name].firstMatch
+        // On iPad a banner can cover the top tabs for a few seconds; wait until the tab can take a tap.
+        _ = XCTWaiter().wait(for: [expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: button)],
+                             timeout: 6)
+        return button
+    }
+
+    /// Fills the amount with a percent chip and places the order.
+    /// On iPad the sheet is still sliding in when its buttons first exist, and a tap during that slide is
+    /// lost. So the chip is tapped until the order button enables, which proves the amount was filled in.
+    @MainActor
+    private func fillAndConfirm(_ app: XCUIApplication, chip: String, confirm title: String) {
+        let confirm = app.buttons[title]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        for _ in 0..<3 where !confirm.isEnabled {
+            app.buttons[chip].tap()
+            _ = XCTWaiter().wait(for: [expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: confirm)],
+                                 timeout: 2)
+        }
+        confirm.tap()
+    }
+
     /// Buys BTC with 25% of the starting balance ($2,500) and closes the sheet.
     @MainActor
     private func buyQuarter(_ app: XCUIApplication) throws {
@@ -122,8 +147,7 @@ final class PaperTraderUITests: XCTestCase {
             throw XCTSkip("No live price: the Binance feed is not reachable from this machine.")
         }
         buy.tap()
-        app.buttons["25%"].tap()
-        app.buttons["Buy at market"].tap()
+        fillAndConfirm(app, chip: "25%", confirm: "Buy at market")
         XCTAssertTrue(text(in: app, startingWith: "Bought").waitForExistence(timeout: 5))
         app.buttons["Done"].tap()
     }
