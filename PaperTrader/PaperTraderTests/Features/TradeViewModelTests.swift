@@ -50,6 +50,19 @@ struct TradeViewModelTests {
         #expect(!vm.canConfirm)
     }
 
+    // Why: USD has no unit below a cent and BTC none below a satoshi, so a digit past that must never
+    // reach the field: the order would silently round it away.
+    @Test("the amount field accepts only the decimals its unit has")
+    func amountTextFollowsUnit() async {
+        let vm = await makeViewModel()
+        #expect(vm.acceptsAmountText("12.34"))
+        #expect(!vm.acceptsAmountText("12.345"))
+
+        vm.unit = .btc
+        #expect(vm.acceptsAmountText("0.12345678"))
+        #expect(!vm.acceptsAmountText("0.123456789"))
+    }
+
     @Test("confirm sends the order and keeps the executed trade")
     func confirmSucceeds() async {
         let orders = FakeOrders()

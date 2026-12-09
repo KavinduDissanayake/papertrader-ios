@@ -66,7 +66,8 @@ struct TradeSheet: View {
             .pickerStyle(.segmented)
 
             AmountInputField(text: $viewModel.amountText, unit: viewModel.unit.rawValue,
-                             error: viewModel.errorMessage, focusOnAppear: true)
+                             error: viewModel.errorMessage, focusOnAppear: true,
+                             accepts: viewModel.acceptsAmountText)
 
             PercentChips(onSelect: viewModel.selectPercent)
 

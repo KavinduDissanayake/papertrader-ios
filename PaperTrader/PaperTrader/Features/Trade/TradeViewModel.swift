@@ -13,6 +13,7 @@ import Foundation
 import Observation
 import Domain
 import DesignSystem
+import Utils
 
 @MainActor
 @Observable
@@ -45,6 +46,13 @@ final class TradeViewModel: BaseViewModel<TradeActionId> {
     }
 
     // MARK: - Derived state
+
+    /// Whether the amount field may hold `text`: a decimal with no more places than the unit has
+    /// (2 for USD, 8 for BTC), so nothing is typed that the order would silently round away.
+    func acceptsAmountText(_ text: String) -> Bool {
+        InputPattern.decimalAmount(maxFractionDigits: unit == .usd ? Decimal.usdScale : Decimal.btcScale)
+            .matches(text)
+    }
 
     var price: Decimal? { livePrice() }
 

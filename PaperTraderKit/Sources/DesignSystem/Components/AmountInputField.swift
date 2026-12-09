@@ -16,9 +16,15 @@ public struct AmountInputField: View {
     private let unit: String
     private let error: String?
     private let focusOnAppear: Bool
+    private let accepts: (String) -> Bool
     @FocusState private var isFocused: Bool
+    @State private var lastAccepted = ""
 
-    public init(text: Binding<String>, unit: String, error: String? = nil, focusOnAppear: Bool = false) {
+    /// - Parameter accepts: decides whether the field may hold a text. A keystroke that turns an accepted
+    ///   rejected text is undone. The default accepts everything.
+    public init(text: Binding<String>, unit: String, error: String? = nil, focusOnAppear: Bool = false,
+                accepts: @escaping (String) -> Bool = { _ in true }) {
+        self.accepts = accepts
         _text = text
         self.unit = unit
         self.error = error
@@ -54,6 +60,13 @@ public struct AmountInputField: View {
             }
         }
         .onAppear { if focusOnAppear { isFocused = true } }
+        .onAppear { lastAccepted = text }
+        // Undone here, after the change, because a text field ignores a value reverted while it is being set.
+        // It goes back to the last accepted text, not the previous one, so a fast burst of keys cannot
+        // slip through. Deleting is always allowed, so text the rule no longer fits can be edited away.
+        .onChange(of: text) { _, new in
+            if accepts(new) || new.count < lastAccepted.count { lastAccepted = new } else { text = lastAccepted }
+        }
     }
 }
 
