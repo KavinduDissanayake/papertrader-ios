@@ -6,6 +6,17 @@ A native paper-trading simulator for BTC/USD on iPhone and iPad. It shows a live
 market orders locally at the live price against a mock $10,000 wallet, and keeps the trade history on
 the device. No account, no backend, no real money.
 
+## Demo
+
+A 2 min 40 s walkthrough on the iPhone simulator: live chart and intervals, buy and sell, portfolio,
+reset, the Lock Screen Live Activity, and light and dark mode.
+
+[<img src="docs/video/demo-poster.png" width="220" alt="Watch the PaperTrader demo video">](docs/video/demo.mp4)
+
+**[Watch the demo video](docs/video/demo.mp4)** (MP4, 2 MB)
+
+## Screenshots
+
 | Market | Trade | Portfolio | History | Lock Screen |
 |---|---|---|---|---|
 | ![Market](docs/screenshots/market-dark.png) | ![Trade](docs/screenshots/trade-dark.png) | ![Portfolio](docs/screenshots/portfolio-dark.png) | ![History](docs/screenshots/history-dark.png) | ![Lock Screen](docs/screenshots/lock-screen.png) |
