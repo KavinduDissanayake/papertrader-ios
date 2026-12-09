@@ -8,7 +8,7 @@
 //   Domain       → pure business logic. Imports Foundation only.
 //   Data         → networking + persistence. Depends on Domain.
 //   DesignSystem → reusable SwiftUI components + formatters. No Data access.
-//   Utils        → shared helpers with no app knowledge (logging). Foundation only.
+//   Utils        → shared helpers with no app knowledge (logging, input patterns). Foundation only.
 //
 // The App target imports all of them and wires them together in AppContainer.
 // `Domain` + `Data` together form the boundary that could move into a
@@ -60,7 +60,7 @@ let package = Package(
             resources: [.copy("Fixtures")]
         ),
 
-        // MARK: - Utils (logging, no app knowledge) → depends on nothing
+        // MARK: - Utils (logging, input patterns; no app knowledge) → depends on nothing
         .target(
             name: "Utils",
             swiftSettings: [.enableUpcomingFeature("ApproachableConcurrency")]
