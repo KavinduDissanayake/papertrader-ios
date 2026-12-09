@@ -23,10 +23,18 @@ public struct BinanceCandleRepository: CandleProviding {
     private let hosts: [BinanceHost]
     private let symbol: String
     private let decoder = JSONDecoder()
+    private let sleep: @Sendable (Duration) async -> Void
+    /// Longest `Retry-After` worth waiting for; a longer one is a ban, so the error goes to the user instead.
+    static let maxRetryWait: TimeInterval = 10
 
     public init(client: any HTTPClient,
                 hosts: [BinanceHost] = [.primary, .mirror],
                 symbol: String = BinanceConfig.symbol) {
+        self.init(client: client, hosts: hosts, symbol: symbol, sleep: { try? await Task.sleep(for: $0) })
+    }
+
+    init(client: any HTTPClient, hosts: [BinanceHost], symbol: String, sleep: @escaping @Sendable (Duration) async -> Void) {
+        self.sleep = sleep
         self.client = client
         self.hosts = hosts
         self.symbol = symbol
@@ -37,7 +45,17 @@ public struct BinanceCandleRepository: CandleProviding {
     }
 
     /// Backfill variant: candles from `since` onward (used after a reconnect).
+    /// When rate-limited with a short `Retry-After`, waits that long and tries once more.
     public func candles(interval: CandleInterval, limit: Int, since: Date?) async throws(MarketError) -> [Candle] {
+        do {
+            return try await fetch(interval: interval, limit: limit, since: since)
+        } catch .rateLimited(let wait?) where wait <= Self.maxRetryWait {
+            await sleep(.seconds(wait))
+            return try await fetch(interval: interval, limit: limit, since: since)
+        }
+    }
+
+    private func fetch(interval: CandleInterval, limit: Int, since: Date?) async throws(MarketError) -> [Candle] {
         let endpoint = Endpoint.klines(symbol: symbol, interval: interval, limit: limit, startTime: since)
         var lastError: MarketError = .unknown("No hosts configured")
 
