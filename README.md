@@ -69,6 +69,7 @@ Details: [overview](docs/architecture/README.md) · [action-driven MVVM](docs/ar
 | Saved wallet cannot be opened | The app runs on a temporary wallet and an alert says this session's trades will not be saved |
 | Malformed stream message | Skipped; the stream continues |
 | Zero, invalid or too-large amount | Button disabled, reason shown inline before the tap |
+| More decimals than the currency has | The keystroke is dropped: 2 places for USD, 8 for BTC, in the user's own decimal format (`InputPattern` in `Utils`) |
 | Double tap on confirm | One order: the view model ignores a second tap, and the use case is serialized |
 | App killed mid-trade | Each trade stores the wallet after it and is saved in one write, so the state stays consistent |
 | Background and foreground | Chart is saved on the way out, history is backfilled on return |
@@ -87,9 +88,9 @@ Every test has a `// Why:` comment above it that says what it protects.
 
 | Layer | Where | Count | What it covers |
 |---|---|---|---|
-| Unit (package) | `PaperTraderKit/Tests` | 90 | Trading engine and rounding, validation rules, use cases, DTO decoding, price-stream reconnects, persistence, formatters, logging |
+| Unit (package) | `PaperTraderKit/Tests` | 95 | Trading engine and rounding, validation rules, use cases, DTO decoding, price-stream reconnects, persistence, formatters, logging |
 | Integration (package) | `PaperTraderKit/Tests/DataTests/Integration` | 4 | Socket → price stream → market store → order → ledger on disk, wired with the real types and a fake socket |
-| Unit (app) | `PaperTrader/PaperTraderTests` | 51 | View models, Live Activity service, background refresh |
+| Unit (app) | `PaperTrader/PaperTraderTests` | 52 | View models, Live Activity service, background refresh |
 | Performance (app) | `MarketViewModelTests` | 1 | 10,000 live events through the Market view model |
 | UI (app) | `PaperTrader/PaperTraderUITests` | 5 | Four end-to-end flows on the real screens, plus launch time; pass on the iPhone and iPad simulators |
 
@@ -165,7 +166,7 @@ xcrun xctrace record --template 'Time Profiler' --device booted --attach PaperTr
 - `PaperTraderKit/Sources/Domain`: models, trading rules and use cases (Foundation only).
 - `PaperTraderKit/Sources/Data`: Binance REST and WebSocket, SwiftData ledger.
 - `PaperTraderKit/Sources/DesignSystem`: tokens, formatters and shared components.
-- `PaperTraderKit/Sources/Utils`: shared helpers with no app knowledge (logging).
+- `PaperTraderKit/Sources/Utils`: shared helpers with no app knowledge (logging, reusable input patterns).
 - `PaperTrader/PaperTrader/Features/<Feature>/`: one thin screen view and its view model.
   Small sub-views live in `Components/`, one per file, each with a `#Preview`.
 
