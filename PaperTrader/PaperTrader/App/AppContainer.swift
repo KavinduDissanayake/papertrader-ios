@@ -76,6 +76,11 @@ final class AppContainer: Sendable {
         }
     }
 
+    /// The running app's one container. The screens and the background price refresh both read it,
+    /// so they share one wallet. UI tests pass `-uiTesting` to start from a fresh in-memory wallet
+    /// instead of the device's ledger.
+    static let live = AppContainer(inMemory: ProcessInfo.processInfo.arguments.contains("-uiTesting"))
+
     /// Container for SwiftUI previews and tests: trades are kept in memory only.
     static let preview = AppContainer(inMemory: true)
 }

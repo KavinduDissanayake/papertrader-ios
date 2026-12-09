@@ -45,11 +45,11 @@ struct AppDependenciesModifier: ViewModifier {
 }
 
 extension View {
-    /// Production wiring. The App passes its one container so the background refresh shares the ledger;
-    /// the modifier keeps the first container and router in `@State`, so re-renders never replace them.
-    func withAppDependencies(container: AppContainer) -> some View {
-        modifier(AppDependenciesModifier(container: container, router: Router(), startsLiveActivity: true))
-            .schedulesBackgroundPriceRefresh(container.backgroundRefresh)
+    /// Production wiring around `AppContainer.live`. The modifier keeps the container and router in
+    /// `@State`, so re-renders never replace them.
+    @MainActor func withAppDependencies() -> some View {
+        modifier(AppDependenciesModifier(container: .live, router: Router(), startsLiveActivity: true))
+            .schedulesBackgroundPriceRefresh(AppContainer.live.backgroundRefresh)
     }
 
     /// Preview / test wiring with fakes — use in every `#Preview`.

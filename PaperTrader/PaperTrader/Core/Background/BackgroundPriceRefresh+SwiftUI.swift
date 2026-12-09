@@ -13,9 +13,9 @@ import SwiftUI
 
 extension Scene {
     /// Runs the price refresh when iOS wakes the app for its background task.
-    func withBackgroundPriceRefresh(container: AppContainer) -> some Scene {
-        backgroundTask(.appRefresh(BackgroundPriceService.taskIdentifier)) { [container] in
-            await container.backgroundRefresh.refresh()
+    func withBackgroundPriceRefresh() -> some Scene {
+        backgroundTask(.appRefresh(BackgroundPriceService.taskIdentifier)) {
+            await AppContainer.live.backgroundRefresh.refresh()
         }
     }
 }
