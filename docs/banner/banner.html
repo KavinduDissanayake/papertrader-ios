@@ -61,12 +61,17 @@
     background: #05060A; box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 0 0 2px #000,
       0 40px 70px rgba(0,0,0,.55), 0 12px 24px rgba(0,0,0,.4); }
   .phone img { display: block; width: var(--w); height: calc(var(--w) * 2622 / 1206); border-radius: calc(var(--w) * .145); }
-  .trade     { --w: 176px; left: 542px;  top: 138px; }
-  .market    { --w: 224px; left: 748px;  top: 70px; }
-  .portfolio { --w: 176px; left: 1002px; top: 138px; }
+  .market    { --w: 196px; left: 858px;  top: 112px; }
+  .portfolio { --w: 150px; left: 1084px; top: 168px; }
+
+  /* iPad behind the phones. Screen is 1640x2360. */
+  .pad { position: absolute; left: 548px; top: 92px; width: 326px; padding: 9px; border-radius: 24px;
+    background: #05060A; box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 0 0 2px #000,
+      0 40px 70px rgba(0,0,0,.55), 0 12px 24px rgba(0,0,0,.4); }
+  .pad img { display: block; width: 308px; height: calc(308px * 2360 / 1640); border-radius: 15px; }
 
   /* Live Activity card cropped from lock-screen.png (card at x58-1148, y1936-2212 of 1206x2622) */
-  .live { position: absolute; left: 500px; top: 452px; width: 220px; height: 56px; border-radius: 14px;
+  .live { position: absolute; left: 1030px; top: 524px; width: 220px; height: 56px; border-radius: 14px;
     background: url("../screenshots/lock-screen.png") no-repeat; background-size: 243.4px auto; background-position: -11.7px -390.7px;
     box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 24px 44px rgba(0,0,0,.6), 0 6px 14px rgba(0,0,0,.45); }
 </style>
@@ -79,13 +84,13 @@
   <div class="intro">
     <img class="icon" src="../../PaperTrader/PaperTrader/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt="">
     <h1>PaperTrader</h1>
-    <p><b>BTC/USD</b> paper trading for iOS</p>
+    <p><b>BTC/USD</b> paper trading<br>for iPhone and iPad</p>
     <div class="chips">
       <span>SwiftUI</span><span>Swift Charts</span><span>SwiftData</span><span>WebSocket</span><span>Live Activity</span>
     </div>
   </div>
 
-  <div class="phone side trade"><img src="../screenshots/trade-dark.png" alt=""></div>
+  <div class="pad"><img src="../screenshots/ipad-market-dark.png" alt=""></div>
   <div class="phone side portfolio"><img src="../screenshots/portfolio-dark.png" alt=""></div>
   <div class="phone market"><img src="../screenshots/market-dark.png" alt=""></div>
   <div class="live"></div>

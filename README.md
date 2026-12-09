@@ -1,8 +1,8 @@
-![PaperTrader: BTC/USD paper trading for iOS](docs/banner.png)
+![PaperTrader: BTC/USD paper trading for iPhone and iPad](docs/banner.png)
 
 # PaperTrader
 
-A native iOS paper-trading simulator for BTC/USD. It shows a live candlestick chart from Binance, fills
+A native paper-trading simulator for BTC/USD on iPhone and iPad. It shows a live candlestick chart from Binance, fills
 market orders locally at the live price against a mock $10,000 wallet, and keeps the trade history on
 the device. No account, no backend, no real money.
 
@@ -10,13 +10,22 @@ the device. No account, no backend, no real money.
 |---|---|---|---|---|
 | ![Market](docs/screenshots/market-dark.png) | ![Trade](docs/screenshots/trade-dark.png) | ![Portfolio](docs/screenshots/portfolio-dark.png) | ![History](docs/screenshots/history-dark.png) | ![Lock Screen](docs/screenshots/lock-screen.png) |
 
+### iPad
+
+The same build runs on iPad. The layout fills the wider screen, the tabs move to the top bar, and the
+trade form opens as a centred sheet. All five UI tests pass on the iPad Air 11-inch simulator.
+
+| Market | Trade | Portfolio | History |
+|---|---|---|---|
+| ![Market on iPad](docs/screenshots/ipad-market-dark.png) | ![Trade on iPad](docs/screenshots/ipad-trade-dark.png) | ![Portfolio on iPad](docs/screenshots/ipad-portfolio-dark.png) | ![History on iPad](docs/screenshots/ipad-history-dark.png) |
+
 ## Open and run
 
 Requirements: **Xcode 27** (the project uses the Xcode 27 project format), Swift 6 language mode,
 deployment target **iOS 17.0**. It has been run on the iOS 27.2 iPhone and iPad simulators, not on a physical device.
 
 1. Open `PaperTrader/PaperTrader.xcodeproj` in Xcode.
-2. Pick the **PaperTrader** scheme and an iPhone simulator.
+2. Pick the **PaperTrader** scheme and an iPhone or iPad simulator.
 3. Press **Run** (⌘R). Tests: **Product → Test** (⌘U).
 
 Xcode resolves the Swift packages on first open; no other setup is needed.
