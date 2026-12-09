@@ -19,12 +19,15 @@
 import Foundation
 import Domain
 import Data
+import Utils
 
 final class AppContainer: Sendable {
 
     let candles: any CandleProviding
     let marketStore: MarketStore
     let ledger: PersistenceActor
+    /// True when the saved store could not open, so this run's trades will not be kept.
+    let isLedgerTemporary: Bool
     let placeOrder: PlaceOrderUseCase
     let backgroundRefresh: any BackgroundPriceRefreshing
     private let priceStream: any PriceStreaming
@@ -37,10 +40,17 @@ final class AppContainer: Sendable {
         // The ledger lives in the App Group container so the widget extension can read it.
         // Without the group (URL is nil) SwiftData falls back to its default location.
         let storeURL = inMemory ? nil : PersistenceActor.sharedStoreURL
-        // shortcut: if the on-disk store cannot open, trades live in memory for this run only; add a user-facing error if this ever happens in the field.
-        // An in-memory SwiftData store failing means the framework itself is broken; nothing to recover to.
-        // swiftlint:disable:next force_try
-        ledger = (try? PersistenceActor.make(inMemory: inMemory, storeURL: storeURL)) ?? (try! PersistenceActor.make(inMemory: true))
+        if let stored = try? PersistenceActor.make(inMemory: inMemory, storeURL: storeURL) {
+            ledger = stored
+            isLedgerTemporary = false
+        } else {
+            // The saved store cannot open: keep the app usable in memory and tell the user (RootView).
+            // An in-memory SwiftData store failing means the framework itself is broken; nothing to recover to.
+            Log.error("Ledger store failed to open; using memory for this run", category: "Persistence")
+            // swiftlint:disable:next force_try
+            ledger = try! PersistenceActor.make(inMemory: true)
+            isLedgerTemporary = true
+        }
         placeOrder = PlaceOrderUseCase(ledger: ledger, market: marketStore)
         backgroundRefresh = BackgroundPriceService(prices: BinancePriceTicker(client: http),
                                                    wallets: ledger,

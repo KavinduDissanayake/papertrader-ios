@@ -17,6 +17,7 @@ struct RootView: View {
     @Environment(Router.self) private var router
     @Environment(BannerCenter.self) private var banners
     @Environment(PortfolioViewModel.self) private var portfolio
+    @State private var showsStorageAlert = false
 
     var body: some View {
         let factory = ViewFactory(container: container, portfolio: portfolio)
@@ -34,6 +35,12 @@ struct RootView: View {
             }
         }
         .bannerHost(banners)
+        .alert("alert_storage_failed_title", isPresented: $showsStorageAlert) {
+            Button("common_close") {}
+        } message: {
+            Text("alert_storage_failed_message")
+        }
+        .onAppear { showsStorageAlert = container.isLedgerTemporary }
     }
 }
 

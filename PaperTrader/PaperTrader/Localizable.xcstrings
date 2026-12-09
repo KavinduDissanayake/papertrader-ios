@@ -13,6 +13,30 @@
         }
       }
     },
+    "alert_storage_failed_message" : {
+      "comment" : "Alert message explaining that trades are kept in memory only for this run.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PaperTrader couldn't open your saved wallet, so this session starts with a fresh one and its trades will be lost when you close the app. Restart the app to try again."
+          }
+        }
+      }
+    },
+    "alert_storage_failed_title" : {
+      "comment" : "Alert title when the saved wallet file cannot be opened at launch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trades won't be saved"
+          }
+        }
+      }
+    },
     "candle_close_short" : {
       "comment" : "Tooltip row label: candle close price (one letter).",
       "extractionState" : "manual",
