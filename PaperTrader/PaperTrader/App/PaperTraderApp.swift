@@ -17,7 +17,6 @@ struct PaperTraderApp: App {
 
     /// Covers the app with the animated continuation of the launch screen, once per launch.
     @State private var isSplashing = true
-    @Environment(\.scenePhase) private var scenePhase
     /// UI tests pass `-uiTesting` to start from a fresh in-memory wallet instead of the device's ledger.
     private let container = AppContainer(inMemory: ProcessInfo.processInfo.arguments.contains("-uiTesting"))
 
@@ -38,12 +37,6 @@ struct PaperTraderApp: App {
                 }
             }
         }
-        .onChange(of: scenePhase) { _, phase in
-            // The foreground WebSocket stops here; ask iOS to keep the price fresh from now on.
-            if phase == .background { container.backgroundRefresh.scheduleNext() }
-        }
-        .backgroundTask(.appRefresh(BackgroundPriceService.taskIdentifier)) { [container] in
-            await container.backgroundRefresh.refresh()
-        }
+        .withBackgroundPriceRefresh(container: container)
     }
 }
