@@ -133,9 +133,19 @@ Profiling found one real problem, now fixed: the Live Activity keep-alive used `
 left about 150 small blocks behind inside Apple's audio framework. It now loops one second of silence
 with a single `AVAudioPlayer`, and those blocks are gone.
 
-| Time Profiler | Allocations | Leaks |
-|---|---|---|
-| ![Time Profiler](docs/performance/time-profiler.png) | ![Allocations](docs/performance/allocations.png) | ![Leaks](docs/performance/leaks.png) |
+### Instruments screenshots (Release build)
+
+**Leaks.** Four 32-byte system blocks (128 bytes), none owned by the app.
+
+![Instruments Leaks: four 32-byte blocks, no app library as owner](docs/performance/leaks.png)
+
+**Allocations.** Memory stays flat while live prices stream in.
+
+![Instruments Allocations: flat memory graph over the recording](docs/performance/allocations.png)
+
+**Time Profiler.** 1.8 s of CPU over a 25 s recording, no hangs, thermal state nominal.
+
+![Instruments Time Profiler: CPU usage, no hangs](docs/performance/time-profiler.png)
 
 Record a trace yourself with the app running on a booted simulator:
 
