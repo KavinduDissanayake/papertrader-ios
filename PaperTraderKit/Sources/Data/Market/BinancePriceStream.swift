@@ -39,10 +39,12 @@ public struct BinancePriceStream: PriceStreaming {
 
     // swiftlint:disable:next cyclomatic_complexity - one reconnect loop reads better in one place than split
     public func events(interval: CandleInterval) -> AsyncStream<MarketEvent> {
-        let url = BinanceConfig.streamURL(interval: interval)
+        let urls = [BinanceConfig.Host.stream, BinanceConfig.Host.streamMirror]
+            .map { BinanceConfig.streamURL(interval: interval, host: $0) }
         return AsyncStream { continuation in
             let task = Task { [connector, backoff, now, reachability] in
                 var attempt = 0
+                var hostIndex = 0   // stays on the host that last worked
                 while !Task.isCancelled {
                     if !reachability.isOnline {
                         continuation.yield(.connection(.offline))
@@ -50,10 +52,10 @@ public struct BinancePriceStream: PriceStreaming {
                         if Task.isCancelled { break }
                     }
                     continuation.yield(.connection(attempt == 0 ? .connecting : .reconnecting(attempt: attempt)))
-                    let socket = connector.connect(to: url)
+                    let socket = connector.connect(to: urls[hostIndex])
                     var isShuttingDown = false
+                    var isConnected = false
                     do {
-                        var isConnected = false
                         while !Task.isCancelled {
                             let text = try await socket.receive()
                             // URLSession has no "opened" callback here; the first message proves the socket is live.
@@ -74,6 +76,8 @@ public struct BinancePriceStream: PriceStreaming {
                     socket.cancel()
                     if Task.isCancelled { break }
                     if isShuttingDown { continue }
+                    // Never got a message from this host (blocked or down): try the other one next.
+                    if !isConnected { hostIndex = (hostIndex + 1) % urls.count }
                     attempt += 1
                     // Offline: skip the backoff; the check above waits for the network instead.
                     if reachability.isOnline { try? await Task.sleep(for: backoff(attempt)) }

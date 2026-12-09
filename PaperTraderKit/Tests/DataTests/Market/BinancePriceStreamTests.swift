@@ -66,6 +66,23 @@ struct BinancePriceStreamTests {
                 == "wss://stream.binance.com:9443/stream?streams=btcusdt@trade/btcusdt@kline_1m")
     }
 
+    // Why: where the main stream host is blocked, the app must still get live prices from the mirror.
+    @Test("switches to the mirror host when the main one never answers, and stays there")
+    func fallsBackToMirrorHost() async {
+        let connector = MockWebSocketConnector([[], [Self.trade], [Self.trade]])
+        let stream = BinancePriceStream(connector: connector, backoff: { _ in .zero }, now: { .now },
+                                        reachability: MockReachability(online: true))
+
+        var prices = 0
+        for await event in stream.events(interval: .oneMinute) {
+            if case .price = event { prices += 1 }
+            if prices == 2 { break }
+        }
+
+        let mirror = "data-stream.binance.vision"
+        #expect(connector.connectedURLs.map(\.host) == ["stream.binance.com", mirror, mirror])
+    }
+
     @Test("reconnects at once when the server announces a shutdown")
     func serverShutdown() async {
         let shutdown = #"{"e":"serverShutdown","E":1733650000000}"#
