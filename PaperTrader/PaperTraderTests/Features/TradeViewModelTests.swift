@@ -74,6 +74,7 @@ struct TradeViewModelTests {
         #expect(vm.executedTrade == nil)
     }
 
+    // Why: finding out after the tap is a poor experience; the user should see the reason while typing.
     @Test("more than the balance disables the button and says why, before any tap")
     func overBalanceIsBlockedUpFront() async {
         let orders = FakeOrders()
@@ -86,6 +87,7 @@ struct TradeViewModelTests {
         #expect(await orders.received.isEmpty)
     }
 
+    // Why: SwiftUI disables the button only on the next redraw, so two fast taps can both reach confirm().
     @Test("a double tap places one order")
     func doubleTapPlacesOneOrder() async {
         let orders = FakeOrders()

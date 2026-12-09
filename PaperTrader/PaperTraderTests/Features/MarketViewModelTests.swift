@@ -158,6 +158,8 @@ private extension CandleCache {
 @MainActor
 final class MarketViewModelPerformanceTests: XCTestCase {
 
+    // Why: in a volatile market Binance sends hundreds of trades per second. This measures time and
+    // memory for 10,000 of them, and checks candles are updated in place instead of piling up.
     func testTenThousandLiveEvents() {
         let lastPrice: Decimal = 10_001
         var events: [MarketEvent] = (1...10_000).map { index in
