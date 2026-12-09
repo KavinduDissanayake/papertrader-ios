@@ -64,6 +64,8 @@ struct BannerHost: ViewModifier {
                         .padding(.horizontal, Spacing.md)
                         .offset(y: dragOffset)
                         .gesture(swipeUp)
+                        // On iPad the banner sits over the top tab bar, so a tap must clear it at once.
+                        .onTapGesture { center.dismiss() }
                         .accessibilityAction(.escape) { center.dismiss() }
                         .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
                         .id(item.id)
