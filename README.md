@@ -76,10 +76,72 @@ Details: [overview](docs/architecture/README.md) · [action-driven MVVM](docs/ar
 
 ## Tests
 
-- `PaperTraderKit`: 87 unit tests (trading engine, validation rules, use cases, DTO decoding, price
-  stream reconnects, persistence, formatters, logging).
-- App: 50 unit tests for the view models and services, one performance test (10,000 live events), and
-  one UI test that buys BTC and finds the trade in History.
+Every test has a `// Why:` comment above it that says what it protects.
+
+| Layer | Where | Count | What it covers |
+|---|---|---|---|
+| Unit (package) | `PaperTraderKit/Tests` | 87 | Trading engine and rounding, validation rules, use cases, DTO decoding, price-stream reconnects, persistence, formatters, logging |
+| Integration (package) | `PaperTraderKit/Tests/DataTests/Integration` | 4 | Socket → price stream → market store → order → ledger on disk, wired with the real types and a fake socket |
+| Unit (app) | `PaperTrader/PaperTraderTests` | 50 | View models, Live Activity service, background refresh |
+| Performance (app) | `MarketViewModelTests` | 1 | 10,000 live events through the Market view model |
+| UI (app) | `PaperTrader/PaperTraderUITests` | 5 | Four end-to-end flows on the real screens, plus launch time |
+
+Integration tests:
+
+- A price from the socket fills an order, and the trade is still there after the store is reopened.
+- After a dropped connection, the next order fills at the price from the new connection.
+- A stale price is refused and nothing is written.
+- Two $6,000 buys at the same time cannot both spend a $10,000 balance.
+
+UI tests start the app with `-uiTesting`, which gives it a fresh in-memory wallet, so they never touch
+the saved ledger. They use the live Binance price and are skipped, not failed, when there is no network.
+
+- A fresh account shows $10,000 and no trades.
+- Buy at market, then find the trade in History.
+- Buy, then sell with Max: no BTC is left.
+- Reset account: History is empty and the balance is back to $10,000.
+
+Run them:
+
+```bash
+cd PaperTraderKit && xcodebuild test -scheme PaperTraderKit-Package -destination 'platform=iOS Simulator,name=iPhone 17'
+```
+
+```bash
+cd PaperTrader && xcodebuild test -project PaperTrader.xcodeproj -scheme PaperTrader -destination 'platform=iOS Simulator,name=iPhone 17'
+```
+
+## Performance
+
+Measured on the iOS 27.2 simulator (iPhone 17) on an Apple silicon Mac. Simulator numbers are a
+baseline for comparison, not device numbers.
+
+| What | Result |
+|---|---|
+| 10,000 live price events through `MarketViewModel` (XCTest `measure`) | 0.28 s average, 58.8 MB peak memory |
+| Cold launch to first frame (`XCTApplicationLaunchMetric`, Debug build) | 3.6 s on the simulator |
+| Memory while trading on live prices (Release build) | 48.8 MB footprint, 51.9 MB peak |
+| Hangs (Time Profiler, 25 s of live prices) | None recorded |
+| Leaks from app code (Instruments Leaks and `leaks`, Release build, after a buy and every tab) | None, and no retain cycles |
+
+Instruments does list four 32-byte blocks (128 bytes in total). None has an app frame or an app
+library as its owner. With allocation stacks recorded, the `leaks` tool traces the launch-time blocks
+to the Objective-C runtime loading the app's images (`map_images_nolock`), before any app code runs;
+one 32-byte block has no recorded stack. The count stays at four however long the app runs.
+
+Profiling found one real problem, now fixed: the Live Activity keep-alive used `AVAudioEngine`, which
+left about 150 small blocks behind inside Apple's audio framework. It now loops one second of silence
+with a single `AVAudioPlayer`, and those blocks are gone.
+
+| Time Profiler | Allocations | Leaks |
+|---|---|---|
+| ![Time Profiler](docs/performance/time-profiler.png) | ![Allocations](docs/performance/allocations.png) | ![Leaks](docs/performance/leaks.png) |
+
+Record a trace yourself with the app running on a booted simulator:
+
+```bash
+xcrun xctrace record --template 'Time Profiler' --device booted --attach PaperTrader --time-limit 25s --output time-profiler.trace
+```
 
 ## Project layout
 
